@@ -19,7 +19,7 @@ const FOUNDERS = [
     name: 'Linda D. Amend, MS',
     role: 'Chemist',
     contribution: 'Selects each ingredient with care, then balances the formula for performance and feel.',
-    image: '/original/founder-linda.jpg',
+    image: '/designs/working/founder-linda.jpg',
     alt: 'Linda D. Amend, MS — chemist and co-founder of Skin Protocol RX, in a branded white lab coat',
   },
   {
