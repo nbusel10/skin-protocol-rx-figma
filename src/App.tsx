@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useCallback, useRef, type ComponentType, type ReactNode } from 'react'
 import AnnouncementBar from './components/AnnouncementBar'
 import Header from './components/Header'
 import Footer from './components/Footer'
@@ -49,9 +49,32 @@ import WorkingTrackOrderPage from './designs/working/TrackOrderPage'
 import WorkingIngredientGlossaryPage from './designs/working/IngredientGlossaryPage'
 import WorkingProductEducationPage from './designs/working/ProductEducationPage'
 import OutcomesDecorationPreview from './designs/working/OutcomesDecorationPreview'
+import ProofIdeasPreview from './designs/working/ProofIdeasPreview'
 import WorkingProductPage from './designs/working/ProductPage'
 import WorkingShopPage from './designs/working/ShopPage'
 import { SiteRootProvider } from './designs/working/siteRoot'
+import Working2HomePage from './designs/working-2/HomePage'
+import Working2Header from './designs/working-2/Header'
+import Working2Footer from './designs/working-2/Footer'
+import Working2HeroBackgroundPreview from './designs/working-2/HeroBackgroundPreview'
+import Working2PhilosophyFramePreview from './designs/working-2/PhilosophyFramePreview'
+import Working2QuietGeometryPreview from './designs/working-2/QuietGeometryPreview'
+import Working2OutcomeSectionPreview from './designs/working-2/OutcomeSectionPreview'
+import Working2QuizCoveragePreview from './designs/working-2/QuizCoveragePreview'
+import Working2HeroSectionPreview from './designs/working-2/HeroSectionPreview'
+import Working2ApplyLayoutsPreview from './designs/working-2/ApplyLayoutsPreview'
+import Working2ProtocolPage from './designs/working-2/ProtocolPage'
+import Working2ProtocolRefinePreview from './designs/working-2/ProtocolRefinePreview'
+import Working2AboutPage from './designs/working-2/AboutPage'
+import Working2SpaPartnersPage from './designs/working-2/SpaPartnersPage'
+import Working2ContactPage from './designs/working-2/ContactPage'
+import Working2TrackOrderPage from './designs/working-2/TrackOrderPage'
+import Working2IngredientGlossaryPage from './designs/working-2/IngredientGlossaryPage'
+import Working2ProductEducationPage from './designs/working-2/ProductEducationPage'
+import Working2ProofIdeasPreview from './designs/working-2/ProofIdeasPreview'
+import Working2ProductPage from './designs/working-2/ProductPage'
+import Working2ShopPage from './designs/working-2/ShopPage'
+import { SiteRootProvider as Working2SiteRootProvider } from './designs/working-2/siteRoot'
 import './designs/palette/palette.css'
 import { isDesignId, type DesignId, type DesignPage, type GalleryTarget } from './designs/shared'
 import { PRODUCTS } from './data'
@@ -59,7 +82,20 @@ import { loadQuizSession, protocolFromSession } from './lib/quizSession'
 
 type Page = 'home' | 'shop' | 'protocol' | 'story' | 'spa' | 'product' | 'glossary' | 'education'
 type Version = 'v1' | 'v2'
-type Design = '' | 'picker' | 'working' | 'lighter' | DesignId
+type Design = '' | 'picker' | 'working' | 'working-2' | 'lighter' | DesignId
+type WorkingDesign = 'working' | 'working-2'
+
+function isWorkingDesign(design: string): design is WorkingDesign {
+  return design === 'working' || design === 'working-2'
+}
+
+function workingBase(design: WorkingDesign): string {
+  return design === 'working-2' ? '/designs/working-2' : '/designs/working'
+}
+
+function withoutTrailingSlash(path: string): string {
+  return path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path
+}
 
 type RouteState = {
   page: Page
@@ -100,6 +136,7 @@ const SOLO_PREVIEWS = new Set([
   'philosophy-frames',
   'quiet-geometry',
   'outcomes',
+  'proof-ideas',
   'quiz-coverage',
   'heroes',
   'apply-layouts',
@@ -161,8 +198,8 @@ function placeSignature(place: Place): string {
   return `other:${place.page}:${place.preview}`
 }
 
-function projectWorking(place: Place): RouteState {
-  const shared = { design: 'working' as const, version: 'v2' as const }
+function projectWorking(place: Place, design: WorkingDesign = 'working'): RouteState {
+  const shared = { design, version: 'v2' as const }
   if (place.page === 'shop' || place.designPage === 'shop') {
     return route('shop', { ...shared, designPage: 'shop', shopStep: place.shopStep })
   }
@@ -232,7 +269,8 @@ function projectGallery(target: GalleryTarget, place: Place): RouteState | 'leav
   if (target === 'lighter') return route('home', { design: 'lighter', designPage: 'home', version: 'v2' })
   if (target === 'original') return projectVersion('v1', place)
   if (target === 'rose') return projectVersion('v2', place)
-  if (target === 'working') return projectWorking(place)
+  if (target === 'working') return projectWorking(place, 'working')
+  if (target === 'working-2') return projectWorking(place, 'working-2')
   if (isDesignId(target)) return projectDesign(target, place)
   return route('home', { design: 'working', designPage: 'home', version: 'v2' })
 }
@@ -254,7 +292,7 @@ function urlsMatch(next: RouteState): boolean {
 }
 
 function anchorHash(next: Pick<RouteState, 'page' | 'preview' | 'design' | 'hash'>) {
-  if (next.design === 'working' && (next.preview === 'about' || next.preview === 'spa')) return next.hash || ''
+  if (isWorkingDesign(next.design) && (next.preview === 'about' || next.preview === 'spa')) return next.hash || ''
   if (next.page === 'story' && next.preview !== 'standards') return next.hash || ''
   return ''
 }
@@ -305,34 +343,36 @@ function toUrl(
   const base = normalizeBase()
   if (design === 'picker') return `${base}/designs`
   if (design === 'lighter') return `${base}/designs/lighter`
-  if (design === 'working') {
-    if (page === 'product' && productId) return `${base}/designs/working/product/${encodeURIComponent(productId)}`
+  if (isWorkingDesign(design)) {
+    const root = workingBase(design)
+    if (page === 'product' && productId) return `${base}${root}/product/${encodeURIComponent(productId)}`
     if (page === 'shop') {
       const query = shopStep ? `?step=${encodeURIComponent(shopStep)}` : ''
-      return `${base}/designs/working/shop${query}`
+      return `${base}${root}/shop${query}`
     }
-    if (preview === 'hero-backgrounds') return `${base}/designs/working/hero-backgrounds`
-    if (preview === 'philosophy-frames') return `${base}/designs/working/philosophy-frames`
-    if (preview === 'quiet-geometry') return `${base}/designs/working/quiet-geometry`
-    if (preview === 'outcomes') return `${base}/designs/working/outcomes`
-    if (preview === 'quiz-coverage') return `${base}/designs/working/quiz-coverage`
-    if (preview === 'heroes') return `${base}/designs/working/heroes`
-    if (preview === 'apply-layouts') return `${base}/designs/working/apply-layouts`
-    if (preview === 'protocol') return `${base}/designs/working/protocol`
-    if (preview === 'protocol-refine') return `${base}/designs/working/protocol-refine`
+    if (preview === 'hero-backgrounds') return `${base}${root}/hero-backgrounds`
+    if (preview === 'philosophy-frames') return `${base}${root}/philosophy-frames`
+    if (preview === 'quiet-geometry') return `${base}${root}/quiet-geometry`
+    if (preview === 'outcomes') return `${base}${root}/outcomes`
+    if (preview === 'proof-ideas') return `${base}${root}/proof-ideas`
+    if (preview === 'quiz-coverage') return `${base}${root}/quiz-coverage`
+    if (preview === 'heroes') return `${base}${root}/heroes`
+    if (preview === 'apply-layouts') return `${base}${root}/apply-layouts`
+    if (preview === 'protocol') return `${base}${root}/protocol`
+    if (preview === 'protocol-refine') return `${base}${root}/protocol-refine`
     if (preview === 'about') {
       const fragment = hash ? `#${hash.replace(/^#/, '')}` : ''
-      return `${base}/about${fragment}`
+      return design === 'working' ? `${base}/about${fragment}` : `${base}${root}/about${fragment}`
     }
     if (preview === 'spa') {
       const fragment = hash ? `#${hash.replace(/^#/, '')}` : ''
-      return `${base}/designs/working/spa-partners${fragment}`
+      return `${base}${root}/spa-partners${fragment}`
     }
-    if (preview === 'contact') return `${base}/contact`
-    if (preview === 'track') return `${base}/track-order`
-    if (page === 'glossary') return `${base}/designs/working/ingredient-glossary`
-    if (page === 'education') return `${base}/designs/working/product-education`
-    return `${base}/designs/working`
+    if (preview === 'contact') return design === 'working' ? `${base}/contact` : `${base}${root}/contact`
+    if (preview === 'track') return design === 'working' ? `${base}/track-order` : `${base}${root}/track-order`
+    if (page === 'glossary') return `${base}${root}/ingredient-glossary`
+    if (page === 'education') return `${base}${root}/product-education`
+    return `${base}${root}`
   }
   if (isDesignId(design)) {
     const root = `${base}/designs/${design}`
@@ -348,6 +388,60 @@ function toUrl(
   return `${base}${path}`
 }
 
+function parseWorkingLocation(
+  path: string,
+  design: WorkingDesign,
+  shopStep: string,
+  storyHash: string,
+): RouteState | null {
+  const base = workingBase(design)
+  const normalized = withoutTrailingSlash(path)
+  let rest = ''
+  if (design === 'working' && (normalized === '/about' || normalized === '/contact' || normalized === '/track-order')) {
+    rest = normalized
+  } else if (normalized === base) {
+    rest = ''
+  } else if (normalized.startsWith(`${base}/`)) {
+    rest = normalized.slice(base.length)
+  } else {
+    return null
+  }
+
+  const shared = { design, version: 'v2' as const }
+  if (rest === '') return route('home', { ...shared, designPage: 'home' })
+  if (rest === '/shop') return route('shop', { ...shared, designPage: 'shop', shopStep })
+  const product = rest.match(/^\/product\/([^/]+)$/)
+  if (product) {
+    return route('product', {
+      ...shared,
+      designPage: 'product',
+      productId: decodeURIComponent(product[1]),
+    })
+  }
+  if (rest === '/ingredient-glossary') return route('glossary', { ...shared })
+  if (rest === '/product-education') return route('education', { ...shared })
+  if (rest === '/about') return route('home', { ...shared, designPage: 'home', preview: 'about', hash: storyHash })
+  if (rest === '/spa-partners') return route('home', { ...shared, designPage: 'home', preview: 'spa', hash: storyHash })
+  if (rest === '/contact') return route('home', { ...shared, designPage: 'home', preview: 'contact' })
+  if (rest === '/track-order') return route('home', { ...shared, designPage: 'home', preview: 'track' })
+
+  const previews: Record<string, string> = {
+    'hero-backgrounds': 'hero-backgrounds',
+    'philosophy-frames': 'philosophy-frames',
+    'quiet-geometry': 'quiet-geometry',
+    outcomes: 'outcomes',
+    'proof-ideas': 'proof-ideas',
+    'quiz-coverage': 'quiz-coverage',
+    heroes: 'heroes',
+    'apply-layouts': 'apply-layouts',
+    protocol: 'protocol',
+    'protocol-refine': 'protocol-refine',
+  }
+  const preview = previews[rest.slice(1)]
+  if (preview) return route('home', { ...shared, designPage: 'home', preview })
+  return route('home', { ...shared, designPage: 'home' })
+}
+
 function parseLocation(pathname: string, search = '', hash = ''): RouteState {
   const { version, path: rawPath } = splitVersion(pathname)
   let path = rawPath
@@ -359,66 +453,10 @@ function parseLocation(pathname: string, search = '', hash = ''): RouteState {
     return route('home', { design: 'lighter', designPage: 'home', version: 'v2' })
   }
   path = path.replace(/^\/designs\/(?:palette|white)(?=\/|$)/, '/designs/working')
-  if (path === '/designs/working' || path === '/designs/working/') {
-    return route('home', { design: 'working', designPage: 'home', version: 'v2' })
-  }
-  if (path === '/designs/working/hero-backgrounds' || path === '/designs/working/hero-backgrounds/') {
-    return route('home', { design: 'working', designPage: 'home', preview: 'hero-backgrounds', version: 'v2' })
-  }
-  if (path === '/designs/working/philosophy-frames' || path === '/designs/working/philosophy-frames/') {
-    return route('home', { design: 'working', designPage: 'home', preview: 'philosophy-frames', version: 'v2' })
-  }
-  if (path === '/designs/working/quiet-geometry' || path === '/designs/working/quiet-geometry/') {
-    return route('home', { design: 'working', designPage: 'home', preview: 'quiet-geometry', version: 'v2' })
-  }
-  if (path === '/designs/working/outcomes' || path === '/designs/working/outcomes/') {
-    return route('home', { design: 'working', designPage: 'home', preview: 'outcomes', version: 'v2' })
-  }
-  if (path === '/designs/working/quiz-coverage' || path === '/designs/working/quiz-coverage/') {
-    return route('home', { design: 'working', designPage: 'home', preview: 'quiz-coverage', version: 'v2' })
-  }
-  if (path === '/designs/working/heroes' || path === '/designs/working/heroes/') {
-    return route('home', { design: 'working', designPage: 'home', preview: 'heroes', version: 'v2' })
-  }
-  if (path === '/designs/working/apply-layouts' || path === '/designs/working/apply-layouts/') {
-    return route('home', { design: 'working', designPage: 'home', preview: 'apply-layouts', version: 'v2' })
-  }
-  if (path === '/designs/working/protocol' || path === '/designs/working/protocol/') {
-    return route('home', { design: 'working', designPage: 'home', preview: 'protocol', version: 'v2' })
-  }
-  if (path === '/designs/working/protocol-refine' || path === '/designs/working/protocol-refine/') {
-    return route('home', { design: 'working', designPage: 'home', preview: 'protocol-refine', version: 'v2' })
-  }
-  if (path === '/about' || path === '/about/' || path === '/designs/working/about' || path === '/designs/working/about/') {
-    return route('home', { design: 'working', designPage: 'home', preview: 'about', hash: storyHash, version: 'v2' })
-  }
-  if (path === '/designs/working/spa-partners' || path === '/designs/working/spa-partners/') {
-    return route('home', { design: 'working', designPage: 'home', preview: 'spa', hash: storyHash, version: 'v2' })
-  }
-  if (path === '/contact' || path === '/contact/' || path === '/designs/working/contact' || path === '/designs/working/contact/') {
-    return route('home', { design: 'working', designPage: 'home', preview: 'contact', version: 'v2' })
-  }
-  if (path === '/track-order' || path === '/track-order/' || path === '/designs/working/track-order' || path === '/designs/working/track-order/') {
-    return route('home', { design: 'working', designPage: 'home', preview: 'track', version: 'v2' })
-  }
-  if (path === '/designs/working/ingredient-glossary' || path === '/designs/working/ingredient-glossary/') {
-    return route('glossary', { design: 'working', version: 'v2' })
-  }
-  if (path === '/designs/working/product-education' || path === '/designs/working/product-education/') {
-    return route('education', { design: 'working', version: 'v2' })
-  }
-  if (path === '/designs/working/shop' || path === '/designs/working/shop/') {
-    return route('shop', { design: 'working', designPage: 'shop', shopStep, version: 'v2' })
-  }
-  const workingProduct = path.match(/^\/designs\/working\/product\/([^/]+)\/?$/)
-  if (workingProduct) {
-    return route('product', {
-      design: 'working',
-      designPage: 'product',
-      productId: decodeURIComponent(workingProduct[1]),
-      version: 'v2',
-    })
-  }
+  const working2Route = parseWorkingLocation(path, 'working-2', shopStep, storyHash)
+  if (working2Route) return working2Route
+  const workingRoute = parseWorkingLocation(path, 'working', shopStep, storyHash)
+  if (workingRoute) return workingRoute
   const designMatch = path.match(/^\/designs\/([a-z]+)(\/.*)?$/)
   if (designMatch && isDesignId(designMatch[1])) {
     const id = designMatch[1]
@@ -474,7 +512,7 @@ function applyDocumentTitle(
     document.title = 'Lighter | Skin Protocol RX'
     return
   }
-  if (design === 'working') {
+  if (isWorkingDesign(design)) {
     if (page === 'product' && productId) {
       const product = PRODUCTS.find(item => item.id === productId)
       document.title = `${product?.name || 'Product'} | Skin Protocol RX`
@@ -492,34 +530,37 @@ function applyDocumentTitle(
       document.title = 'Product Education | Skin Protocol RX'
       return
     }
+    const siteLabel = design === 'working-2' ? 'Working 2' : 'Working'
     document.title =
       preview === 'hero-backgrounds'
-        ? 'Hero Background Explorations | Working | Skin Protocol RX'
+        ? `Hero Background Explorations | ${siteLabel} | Skin Protocol RX`
         : preview === 'philosophy-frames'
-          ? 'Philosophy Frame Explorations | Working | Skin Protocol RX'
+          ? `Philosophy Frame Explorations | ${siteLabel} | Skin Protocol RX`
           : preview === 'quiet-geometry'
-            ? 'Quiet Geometry Preview | Working | Skin Protocol RX'
+            ? `Quiet Geometry Preview | ${siteLabel} | Skin Protocol RX`
             : preview === 'outcomes'
-              ? 'Outcome Sections | Working | Skin Protocol RX'
+              ? `Outcome Sections | ${siteLabel} | Skin Protocol RX`
+              : preview === 'proof-ideas'
+                ? `In Place of Outcomes | ${siteLabel} | Skin Protocol RX`
               : preview === 'quiz-coverage'
-                ? 'Quiz Coverage | Working | Skin Protocol RX'
+                ? `Quiz Coverage | ${siteLabel} | Skin Protocol RX`
                 : preview === 'heroes'
-                  ? 'Hero Sections | Working | Skin Protocol RX'
+                  ? `Hero Sections | ${siteLabel} | Skin Protocol RX`
                   : preview === 'apply-layouts'
-                    ? 'Apply Layouts | Working | Skin Protocol RX'
+                    ? `Apply Layouts | ${siteLabel} | Skin Protocol RX`
                   : preview === 'protocol'
-                    ? 'Build Your Protocol | Working | Skin Protocol RX'
+                    ? `Build Your Protocol | ${siteLabel} | Skin Protocol RX`
                     : preview === 'protocol-refine'
-                      ? 'Build Your Protocol Refine | Working | Skin Protocol RX'
+                      ? `Build Your Protocol Refine | ${siteLabel} | Skin Protocol RX`
                     : preview === 'about'
-                      ? 'About Us | Working | Skin Protocol RX'
+                      ? `About Us | ${siteLabel} | Skin Protocol RX`
                       : preview === 'spa'
-                        ? 'Spa Partners | Working | Skin Protocol RX'
+                        ? `Spa Partners | ${siteLabel} | Skin Protocol RX`
                         : preview === 'contact'
                           ? 'Contact | Skin Protocol RX'
                           : preview === 'track'
                             ? 'Track Your Order | Skin Protocol RX'
-                            : 'Working | Skin Protocol RX'
+                            : `${siteLabel} | Skin Protocol RX`
     return
   }
   if (isDesignId(design)) {
@@ -585,6 +626,89 @@ function scrollToTop() {
   document.documentElement.scrollTop = 0
   document.body.scrollTop = 0
   suppressPlaceScroll = false
+}
+
+type WorkingSiteBundle = {
+  root: string
+  SiteRootProvider: ComponentType<{ root: string; children: ReactNode }>
+  Header: ComponentType<{ lighter?: boolean }>
+  Footer: ComponentType<{ lighter?: boolean; previews?: boolean; onPreview?: (href: string) => void }>
+  HomePage: ComponentType<{ quietGeometry?: boolean; lighter?: boolean }>
+  HeroBackgroundPreview: ComponentType
+  PhilosophyFramePreview: ComponentType
+  QuietGeometryPreview: ComponentType
+  OutcomeSectionPreview: ComponentType
+  ProofIdeasPreview: ComponentType
+  QuizCoveragePreview: ComponentType
+  HeroSectionPreview: ComponentType
+  ApplyLayoutsPreview: ComponentType
+  ProtocolPage: ComponentType<{ onViewProduct: (id: string) => void }>
+  ProtocolRefinePreview: ComponentType<{ onViewProduct: (id: string) => void }>
+  AboutPage: ComponentType<{ hash?: string }>
+  SpaPartnersPage: ComponentType<{ hash?: string }>
+  ContactPage: ComponentType
+  TrackOrderPage: ComponentType
+  IngredientGlossaryPage: ComponentType
+  ProductEducationPage: ComponentType
+  ProductPage: ComponentType<{
+    productId: string
+    onHome: () => void
+    onCollection: () => void
+    onViewProduct: (id: string) => void
+  }>
+  ShopPage: ComponentType<{ initialStep?: string; onViewProduct: (id: string) => void }>
+}
+
+const workingBundle: WorkingSiteBundle = {
+  root: '/designs/working',
+  SiteRootProvider,
+  Header: WorkingHeader,
+  Footer: WorkingFooter,
+  HomePage: WorkingHomePage,
+  HeroBackgroundPreview: WorkingHeroBackgroundPreview,
+  PhilosophyFramePreview: WorkingPhilosophyFramePreview,
+  QuietGeometryPreview,
+  OutcomeSectionPreview,
+  ProofIdeasPreview,
+  QuizCoveragePreview,
+  HeroSectionPreview,
+  ApplyLayoutsPreview,
+  ProtocolPage: WorkingProtocolPage,
+  ProtocolRefinePreview,
+  AboutPage: WorkingAboutPage,
+  SpaPartnersPage: WorkingSpaPartnersPage,
+  ContactPage: WorkingContactPage,
+  TrackOrderPage: WorkingTrackOrderPage,
+  IngredientGlossaryPage: WorkingIngredientGlossaryPage,
+  ProductEducationPage: WorkingProductEducationPage,
+  ProductPage: WorkingProductPage,
+  ShopPage: WorkingShopPage,
+}
+
+const working2Bundle: WorkingSiteBundle = {
+  root: '/designs/working-2',
+  SiteRootProvider: Working2SiteRootProvider,
+  Header: Working2Header,
+  Footer: Working2Footer,
+  HomePage: Working2HomePage,
+  HeroBackgroundPreview: Working2HeroBackgroundPreview,
+  PhilosophyFramePreview: Working2PhilosophyFramePreview,
+  QuietGeometryPreview: Working2QuietGeometryPreview,
+  OutcomeSectionPreview: Working2OutcomeSectionPreview,
+  ProofIdeasPreview: Working2ProofIdeasPreview,
+  QuizCoveragePreview: Working2QuizCoveragePreview,
+  HeroSectionPreview: Working2HeroSectionPreview,
+  ApplyLayoutsPreview: Working2ApplyLayoutsPreview,
+  ProtocolPage: Working2ProtocolPage,
+  ProtocolRefinePreview: Working2ProtocolRefinePreview,
+  AboutPage: Working2AboutPage,
+  SpaPartnersPage: Working2SpaPartnersPage,
+  ContactPage: Working2ContactPage,
+  TrackOrderPage: Working2TrackOrderPage,
+  IngredientGlossaryPage: Working2IngredientGlossaryPage,
+  ProductEducationPage: Working2ProductEducationPage,
+  ProductPage: Working2ProductPage,
+  ShopPage: Working2ShopPage,
 }
 
 export default function App() {
@@ -722,39 +846,43 @@ export default function App() {
   }, [carriedPlace])
 
   const openWorkingHome = useCallback(() => {
+    const site: WorkingDesign = design === 'working-2' ? 'working-2' : 'working'
     scrollToTop()
-    applyRoute(route('home', { design: 'working', designPage: 'home', version: 'v2' }), 'push')
-  }, [applyRoute])
+    applyRoute(route('home', { design: site, designPage: 'home', version: 'v2' }), 'push')
+  }, [applyRoute, design])
 
   const openWorkingProduct = useCallback((id: string) => {
+    const site: WorkingDesign = design === 'working-2' ? 'working-2' : 'working'
     scrollToTop()
     applyRoute(route('product', {
-      design: 'working',
+      design: site,
       designPage: 'product',
       productId: id,
       version: 'v2',
     }), 'push')
-  }, [applyRoute])
+  }, [applyRoute, design])
 
   const openWorkingShop = useCallback((step?: string) => {
+    const site: WorkingDesign = design === 'working-2' ? 'working-2' : 'working'
     scrollToTop()
     applyRoute(route('shop', {
-      design: 'working',
+      design: site,
       designPage: 'shop',
       shopStep: step || '',
       version: 'v2',
     }), 'push')
-  }, [applyRoute])
+  }, [applyRoute, design])
 
   const openWorkingProtocol = useCallback(() => {
+    const site: WorkingDesign = design === 'working-2' ? 'working-2' : 'working'
     scrollToTop()
-    applyRoute(route('home', { design: 'working', designPage: 'home', preview: 'protocol', version: 'v2' }), 'replace')
+    applyRoute(route('home', { design: site, designPage: 'home', preview: 'protocol', version: 'v2' }), 'replace')
     const saved = loadQuizSession()
     if (!saved?.done || !protocolFromSession(saved)) return
     const current = window.history.state as unknown
     const base = current && typeof current === 'object' ? current as Record<string, unknown> : {}
     window.history.replaceState({ ...base, sprxProtocolResults: true }, '')
-  }, [applyRoute])
+  }, [applyRoute, design])
 
   const navigateDesign = useCallback((nextPage: DesignPage, id?: string) => {
     if (!isDesignId(design)) return
@@ -788,7 +916,7 @@ export default function App() {
         cancelAnimationFrame(second)
       }
     }
-    if (storyHash && (!design || (design === 'working' && (preview === 'about' || preview === 'spa')))) return
+    if (storyHash && (!design || (isWorkingDesign(design) && (preview === 'about' || preview === 'spa')))) return
     scrollToTop()
     const frame = requestAnimationFrame(() => scrollToTop())
     return () => cancelAnimationFrame(frame)
@@ -859,7 +987,7 @@ export default function App() {
       setDesign(next.design || '')
       setDesignPage(next.designPage || 'home')
       applyDocumentTitle(next.page, next.productId, next.preview, next.version, next.design, next.designPage)
-      const chapterAnchor = next.design === 'working' && (next.preview === 'about' || next.preview === 'spa') && Boolean(next.hash)
+      const chapterAnchor = isWorkingDesign(next.design) && (next.preview === 'about' || next.preview === 'spa') && Boolean(next.hash)
       if (!chapterAnchor && (!next.hash || next.design)) scrollToTop()
     }
 
@@ -897,24 +1025,60 @@ export default function App() {
     )
   }
 
-  if (design === 'working') {
+  if (design === 'working' || design === 'working-2') {
+    const site = design === 'working-2' ? working2Bundle : workingBundle
+    const SiteRoot = site.SiteRootProvider
+    const SiteHeader = site.Header
+    const SiteFooter = site.Footer
+    const SiteHome = site.HomePage
+    const SiteProduct = site.ProductPage
+    const SiteShop = site.ShopPage
+    const SiteHeroBackgrounds = site.HeroBackgroundPreview
+    const SitePhilosophyFrames = site.PhilosophyFramePreview
+    const SiteQuietGeometry = site.QuietGeometryPreview
+    const SiteOutcomes = site.OutcomeSectionPreview
+    const SiteProofIdeas = site.ProofIdeasPreview
+    const SiteQuizCoverage = site.QuizCoveragePreview
+    const SiteHeroes = site.HeroSectionPreview
+    const SiteApplyLayouts = site.ApplyLayoutsPreview
+    const SiteProtocol = site.ProtocolPage
+    const SiteProtocolRefine = site.ProtocolRefinePreview
+    const SiteAbout = site.AboutPage
+    const SiteSpa = site.SpaPartnersPage
+    const SiteContact = site.ContactPage
+    const SiteTrack = site.TrackOrderPage
+    const SiteGlossary = site.IngredientGlossaryPage
+    const SiteEducation = site.ProductEducationPage
     const workingPreview = (
       preview === 'hero-backgrounds' ||
       preview === 'philosophy-frames' ||
       preview === 'quiet-geometry' ||
       preview === 'outcomes' ||
+      preview === 'proof-ideas' ||
       preview === 'quiz-coverage' ||
       preview === 'heroes' ||
       preview === 'apply-layouts'
     )
     return (
-      <SiteRootProvider root="/designs/working">
+      <SiteRoot root={site.root}>
       <div className="theme-clear min-h-screen palette-site white-site">
-        <DesignTabs current={preview === 'quiz-coverage' ? 'quiz-coverage' : preview === 'protocol-refine' ? 'protocol-refine' : 'working'} onOpen={openGalleryTarget} hrefFor={galleryHref} />
-        {!workingPreview && <WorkingHeader />}
+        <DesignTabs
+          current={
+            design === 'working-2'
+              ? 'working-2'
+              : preview === 'quiz-coverage'
+                ? 'quiz-coverage'
+                : preview === 'protocol-refine'
+                  ? 'protocol-refine'
+                  : 'working'
+          }
+          onOpen={openGalleryTarget}
+          hrefFor={galleryHref}
+        />
+        {!workingPreview && <SiteHeader />}
         <main className="overflow-x-hidden">
           {page === 'product' ? (
-            <WorkingProductPage
+            <SiteProduct
               key={productId}
               productId={productId}
               onHome={openWorkingHome}
@@ -922,48 +1086,58 @@ export default function App() {
               onViewProduct={openWorkingProduct}
             />
           ) : page === 'shop' ? (
-            <WorkingShopPage
+            <SiteShop
               key={shopStep || 'all'}
               initialStep={shopStep}
               onViewProduct={openWorkingProduct}
             />
           ) : preview === 'hero-backgrounds' ? (
-            <WorkingHeroBackgroundPreview />
+            <SiteHeroBackgrounds />
           ) : preview === 'philosophy-frames' ? (
-            <WorkingPhilosophyFramePreview />
+            <SitePhilosophyFrames />
           ) : preview === 'quiet-geometry' ? (
-            <QuietGeometryPreview />
+            <SiteQuietGeometry />
           ) : preview === 'outcomes' ? (
-            <OutcomeSectionPreview />
+            <SiteOutcomes />
+          ) : preview === 'proof-ideas' ? (
+            <SiteProofIdeas />
           ) : preview === 'quiz-coverage' ? (
-            <QuizCoveragePreview />
+            <SiteQuizCoverage />
           ) : preview === 'heroes' ? (
-            <HeroSectionPreview />
+            <SiteHeroes />
           ) : preview === 'apply-layouts' ? (
-            <ApplyLayoutsPreview />
+            <SiteApplyLayouts />
           ) : preview === 'protocol' ? (
-            <WorkingProtocolPage onViewProduct={openWorkingProduct} />
+            <SiteProtocol onViewProduct={openWorkingProduct} />
           ) : preview === 'protocol-refine' ? (
-            <ProtocolRefinePreview onViewProduct={openWorkingProduct} />
+            <SiteProtocolRefine onViewProduct={openWorkingProduct} />
           ) : preview === 'about' ? (
-            <WorkingAboutPage hash={storyHash} />
+            <SiteAbout hash={storyHash} />
           ) : preview === 'spa' ? (
-            <WorkingSpaPartnersPage hash={storyHash} />
+            <SiteSpa hash={storyHash} />
           ) : preview === 'contact' ? (
-            <WorkingContactPage />
+            <SiteContact />
           ) : preview === 'track' ? (
-            <WorkingTrackOrderPage />
+            <SiteTrack />
           ) : page === 'glossary' ? (
-            <WorkingIngredientGlossaryPage />
+            <SiteGlossary />
           ) : page === 'education' ? (
-            <WorkingProductEducationPage />
+            <SiteEducation />
           ) : (
-            <WorkingHomePage />
+            <SiteHome />
           )}
         </main>
-        {!workingPreview && <WorkingFooter previews={page !== 'product' && page !== 'glossary' && page !== 'education' && !preview} />}
+        {!workingPreview && (
+          <SiteFooter
+            previews={page !== 'product' && page !== 'glossary' && page !== 'education' && !preview}
+            onPreview={href => {
+              scrollToTop()
+              applyRoute(parseLocation(href), 'push')
+            }}
+          />
+        )}
       </div>
-      </SiteRootProvider>
+      </SiteRoot>
     )
   }
 

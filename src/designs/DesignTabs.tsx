@@ -2,6 +2,7 @@ import type { GalleryTarget } from './shared'
 
 const CHOICES: { id: GalleryTarget; label: string; href: string }[] = [
   { id: 'working', label: 'Working', href: '/designs/working' },
+  { id: 'working-2', label: 'Working 2', href: '/designs/working-2' },
   { id: 'protocol-refine', label: 'Protocol refine', href: '/designs/working/protocol-refine' },
   { id: 'lighter', label: 'Lighter', href: '/designs/lighter' },
   { id: 'quiz-coverage', label: 'Quiz coverage', href: '/designs/working/quiz-coverage' },

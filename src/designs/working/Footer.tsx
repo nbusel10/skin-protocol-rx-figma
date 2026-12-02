@@ -20,12 +20,21 @@ const PREVIEWS = [
   { href: '/designs/working/quiet-geometry', label: 'Quiet Geometry preview' },
   { href: '/designs/working/philosophy-frames', label: 'Image background motifs' },
   { href: '/designs/working/outcomes', label: 'Outcome sections' },
+  { href: '/designs/working/proof-ideas', label: 'In place of outcomes' },
   { href: '/designs/working/quiz-coverage', label: 'Quiz coverage' },
   { href: '/designs/working/heroes', label: 'Hero sections' },
   { href: '/designs/working/apply-layouts', label: 'Apply layouts' },
 ]
 
-export default function Footer({ lighter = false, previews = false }: { lighter?: boolean; previews?: boolean }) {
+export default function Footer({
+  lighter = false,
+  previews = false,
+  onPreview,
+}: {
+  lighter?: boolean
+  previews?: boolean
+  onPreview?: (href: string) => void
+}) {
   const site = useSiteRoot()
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
@@ -99,7 +108,14 @@ export default function Footer({ lighter = false, previews = false }: { lighter?
         >
           <p className={eyebrow}>Stay in touch</p>
           <span aria-hidden="true" className="mt-3 block w-8 border-t border-[#ab8584]" />
-          <p className="mt-4 text-sm leading-relaxed text-[#595750]">
+          <p className="mt-4 text-sm leading-relaxed text-[#595750]">Text or call</p>
+          <a
+            href="tel:+15164003584"
+            className="mt-1 inline-block text-sm text-[#252520] transition-colors duration-200 hover:text-[#ab8584] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ab8584]"
+          >
+            516-400-3584
+          </a>
+          <p className="mt-5 text-sm leading-relaxed text-[#595750]">
             Skincare thoughts and product news, when there is something worth sharing.
           </p>
           {sent ? (
@@ -149,6 +165,12 @@ export default function Footer({ lighter = false, previews = false }: { lighter?
           <a
             key={item.href}
             href={item.href}
+            onClick={event => {
+              if (!onPreview) return
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+              event.preventDefault()
+              onPreview(item.href)
+            }}
             className="text-[12px] font-semibold tracking-[0.08em] uppercase text-[#6D6A63] underline-offset-4 hover:text-[#ab8584] hover:underline"
           >
             {item.label} →

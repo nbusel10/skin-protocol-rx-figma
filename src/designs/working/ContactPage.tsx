@@ -121,6 +121,15 @@ export default function ContactPage() {
             <p className="mt-5 max-w-[34rem] text-[17px] leading-relaxed text-[#252520]">
               Whether you have a question about your order, need guidance with your skincare routine, or want to explore a partnership, we&apos;d love to hear from you.
             </p>
+            <p className="mt-6">
+              <span className="block text-[11px] font-semibold tracking-[0.14em] text-[#ab8584] uppercase">Text or call</span>
+              <a
+                href="tel:+15164003584"
+                className="mt-2 inline-block text-[17px] text-[#252520] underline-offset-4 hover:text-[#ab8584] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ab8584]"
+              >
+                516-400-3584
+              </a>
+            </p>
             <ul className="mt-8 max-w-[34rem] border-t border-[#E4DCD3]">
               {NOTES.map(item => (
                 <li key={item.title} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 border-b border-[#E4DCD3] py-6">

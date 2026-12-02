@@ -124,6 +124,8 @@ interface ProtocolOverviewSectionProps {
   buttonClassName?: string
   /** Replaces the default photo well. */
   imageSlot?: ReactNode
+  /** Frosted caption pinned to the cream frame's bottom-left corner. */
+  imageCaption?: string
   /** Replaces the section background classes. */
   sectionClassName?: string
   /** Replaces the SPF line under the steps. */
@@ -151,6 +153,7 @@ export default function ProtocolOverviewSection({
   eyebrowClassName,
   buttonClassName,
   imageSlot,
+  imageCaption,
   sectionClassName,
   spf,
 }: ProtocolOverviewSectionProps) {
@@ -176,6 +179,11 @@ export default function ProtocolOverviewSection({
             : 'absolute inset-0 h-full w-full object-cover object-[center_top]'
         }
       />
+      {imageCaption ? (
+        <p className="absolute bottom-0 left-0 z-[2] max-w-[250px] bg-[#EDE6DC]/20 px-5 py-4 font-serif text-xl italic leading-snug text-[#252520] backdrop-blur-sm">
+          {imageCaption}
+        </p>
+      ) : null}
     </div>
   )
 

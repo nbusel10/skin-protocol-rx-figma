@@ -117,10 +117,10 @@ export default function HomePage({ onNavigate }: HomePageProps) {
               </button>
             </div>
           </div>
-          <div className="lineup-frame order-1 aspect-auto h-full min-h-[300px] self-stretch min-[681px]:order-2 min-[681px]:min-h-[clamp(320px,36vw,520px)]">
+          <div className="lineup-frame order-1 w-full min-[681px]:order-2" style={{ aspectRatio: '1024 / 682' }}>
             <img
-              src="/v2-collection-lineup.jpg"
-              alt="Skin Protocol RX bottles and jars arranged in warm spa light"
+              src="/v2-home-hero.jpg"
+              alt="The Skin Protocol RX collection on cream stone"
             />
           </div>
         </div>

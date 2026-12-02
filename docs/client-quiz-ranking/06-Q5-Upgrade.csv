@@ -1,0 +1,9 @@
+Q5 option (visitor can select more than one),Current serum nudge,Client serum nudge (product name),Bonus product if any,Client bonus,Comments
+A little more glow,Beauty Elixir Serum,,,,"Each selected option adds +1 point to that serum"
+Softer-looking fine lines and wrinkles,Tri-peptide Complex Serum,,,,
+A firmer more lifted look,Tri-peptide Complex Serum,,,,
+Extra hydration,Hyaluronic Acid Serum,,,,
+A calmer complexion,Matrix Serum,,,,
+Clearer-looking pores,Bakuchiol Renewal Serum,,,,
+Multi-select note,"All selected options apply; two peptide options both nudge Tri-peptide",,,,,"Order of selection does not change scores"
+Other fun questions (preview only),See mood / vibe / extra in code if ?fun= is used,,,,"Live site uses the Upgrade question by default"

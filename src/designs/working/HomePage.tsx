@@ -8,12 +8,17 @@ import QuietGeometryMotif, { QuietGeometryFrame } from './quiet-geometry/QuietGe
 import SunbeamMatGlow from './SunbeamMatGlow'
 import './quiet-geometry/quiet-geometry.css'
 
+/** Homepage Outcomes block. Off until real study numbers are ready; the design stays in OutcomesSection. */
+const SHOW_OUTCOMES_SECTION = false
+
 const EYEBROW_QUIET = 'text-[11px] font-medium tracking-[0.16em] uppercase text-[#6D6A63]'
 const EYEBROW_ROSE = 'text-[13px] font-semibold tracking-[0.21em] uppercase text-[#ab8584]'
 const HAIRLINE_BUTTON =
   'group inline-flex min-h-12 w-full items-center justify-center gap-3 border border-[#252520]/70 bg-transparent px-5 text-[11px] font-semibold tracking-[0.1em] uppercase text-[#252520] transition-colors duration-200 hover:border-[#ab8584] hover:text-[#ab8584] min-[480px]:w-auto'
 const HAIRLINE_BUTTON_INLINE =
   'inline-flex min-h-12 items-center gap-3 border border-[#252520]/70 bg-transparent px-5 text-[11px] font-semibold tracking-[0.1em] uppercase text-[#252520] transition-colors duration-200 hover:border-[#ab8584] hover:text-[#ab8584]'
+const FRAME_CAPTION =
+  'absolute bottom-0 left-0 z-[2] max-w-[250px] bg-[#EDE6DC]/20 px-5 py-4 font-serif text-xl italic leading-snug text-[#252520] backdrop-blur-sm'
 
 /** Solid ring with a dashed ring inside. Same 1px #C4A8A6 stroke as the photo frames. */
 function RingPair({ className, size }: { className: string; size: string }) {
@@ -225,21 +230,21 @@ export default function HomePage({
               )}
             </div>
           </div>
-          <div className={`relative min-h-[300px] ${lighter ? 'flex flex-col justify-center px-[8%] py-8' : `bg-[#FFFDFA]${quietGeometry ? ' overflow-hidden min-[681px]:min-h-[clamp(360px,40vw,560px)]' : ' overflow-hidden'}`}`}>
+          <div className={`relative min-h-[300px] ${lighter ? 'flex flex-col justify-center px-[8%] py-8' : quietGeometry ? 'overflow-hidden bg-[#FFFDFA] min-[681px]:min-h-[clamp(360px,40vw,560px)]' : 'bg-[#FFFDFA]'}`}>
             {lighter ? (
               <OffsetPhoto
-                src="/designs/working/lighter/shop-hero.jpg"
-                alt="Skin Protocol RX bottles and jars on cream stone"
+                src="/designs/working/skin-protocol-rx-full-skincare-collection-olive-branch.jpg"
+                alt="Skin Protocol RX full skincare collection on cream stone with olive branches, including cleansers, serums, moisturizers, facial oil, and eye cream"
                 caption="Science guided by nature."
-                imgClassName="h-[clamp(280px,32vw,460px)] object-[center_58%]"
+                imgClassName="h-[clamp(280px,32vw,460px)] object-center"
               />
             ) : quietGeometry ? (
               <>
                 <QuietGeometryFrame variant="hero">
                   <img
-                    src="/designs/working/shop-hero.jpg"
-                    alt="Skin Protocol RX bottles and jars on cream stone"
-                    className="h-full w-full object-cover object-[center_58%]"
+                    src="/designs/working/skin-protocol-rx-full-skincare-collection-olive-branch.jpg"
+                    alt="Skin Protocol RX full skincare collection on cream stone with olive branches, including cleansers, serums, moisturizers, facial oil, and eye cream"
+                    className="h-full w-full object-cover object-center"
                   />
                 </QuietGeometryFrame>
                 <p className="absolute bottom-[12%] left-[12%] z-[3] max-w-[250px] bg-[#EDE6DC]/20 px-5 py-4 font-serif text-xl italic leading-snug text-[#252520] backdrop-blur-sm">
@@ -251,19 +256,15 @@ export default function HomePage({
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#FFFDFA] via-[#F7F2EB] to-[#F0E9E0]" />
                 <div className="pointer-events-none absolute top-[12%] left-[8%] h-[42%] w-[28%] rounded-full bg-[#F3EDE5]/40 blur-2xl" />
                 <SunbeamMatGlow />
-                <div className="absolute inset-[8%] z-[1]">
+                <div className="relative z-[1] mx-[8%] my-[8%]">
                   <OffsetFrame />
-                  <div className="relative z-[1] h-full overflow-hidden">
-                    <img
-                      src="/designs/working/shop-hero.jpg"
-                      alt="Skin Protocol RX bottles and jars on cream stone"
-                      className="h-full w-full object-cover object-[center_58%]"
-                    />
-                  </div>
+                  <img
+                    src="/designs/working/skin-protocol-rx-full-skincare-collection-olive-branch.jpg"
+                    alt="Skin Protocol RX full skincare collection on cream stone with olive branches, including cleansers, serums, moisturizers, facial oil, and eye cream"
+                    className="relative z-[1] h-auto w-full"
+                  />
                 </div>
-                <p className="absolute bottom-8 left-8 z-[2] max-w-[250px] bg-[#EDE6DC]/20 px-5 py-4 font-serif text-xl italic leading-snug text-[#252520] backdrop-blur-sm">
-                  Science guided by nature.
-                </p>
+                <p className={FRAME_CAPTION}>Science guided by nature.</p>
               </>
             )}
           </div>
@@ -309,15 +310,13 @@ export default function HomePage({
                   <OffsetFrame />
                   <div className="relative z-[1] h-full overflow-hidden">
                     <img
-                      src="/original/founders-lab.jpg"
-                      alt="Skin Protocol RX founders formulating skincare in a New York lab"
+                      src="/designs/working/skin-protocol-rx-skincare-lab-formulation-and-research.jpg"
+                      alt="Skin Protocol RX scientists formulating skincare in the lab with a microscope, botanical ingredients, and prototype bottles"
                       className="h-full w-full object-cover object-center"
                     />
                   </div>
                 </div>
-                <p className="absolute bottom-8 left-8 z-[2] max-w-[250px] bg-[#f3eceb]/53 px-5 py-4 font-serif text-xl leading-snug text-[#252520] backdrop-blur-sm">
-                  What stays in the beaker
-                </p>
+                <p className={FRAME_CAPTION}>What stays in the beaker</p>
               </div>
             )}
           </div>
@@ -396,8 +395,9 @@ export default function HomePage({
         tone="editorial"
         imageRight
         alignHero
-        imageSrc="/designs/working/protocol-hero.jpg"
-        imageAlt="Skin Protocol RX bottles and jars on stone in sunlit spa light"
+        imageSrc="/designs/working/skin-protocol-rx-skincare-routine-cleanser-toner-vitamin-c.jpg"
+        imageAlt="Woman applying Skin Protocol RX cream beside Chamomile Cream Cleanser, Niacinamide Rosewater Toner, and Brighten Glow C Serum with 20% Pure Vitamin C"
+        imageCaption={lighter || quietGeometry ? undefined : 'A ritual with purpose'}
         imageBackdrop={
           lighter ? undefined : quietGeometry ? (
             <div className="qg-frame qg-layout qg-layout-protocol pointer-events-none absolute inset-0 z-0 overflow-visible">
@@ -441,7 +441,9 @@ export default function HomePage({
         }}
       />
 
-      <OutcomesSection decoration={lighter ? 'bullseye' : 'ascent'} composedHeader={!lighter} animateTimeline />
+      {SHOW_OUTCOMES_SECTION ? (
+        <OutcomesSection decoration={lighter ? 'bullseye' : 'ascent'} composedHeader={!lighter} animateTimeline />
+      ) : null}
 
       {lighter ? <ProtocolQuizSection quietGeometry={quietGeometry} lighter /> : null}
 
@@ -485,6 +487,7 @@ export default function HomePage({
                     />
                   </div>
                 </div>
+                <p className={FRAME_CAPTION}>From the lab bench</p>
               </div>
             )}
           </div>
@@ -595,6 +598,7 @@ export default function HomePage({
               alt="A quiet spa treatment room with a linen bed and a dusty rose throw"
               className="absolute inset-0 h-full w-full object-cover"
             />
+            <p className={`${FRAME_CAPTION} text-[#F7F4EF]`}>Beyond the treatment room</p>
           </div>
         </div>
       </section>
