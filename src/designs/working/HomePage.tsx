@@ -488,7 +488,7 @@ export default function HomePage({
                     />
                   </div>
                 </div>
-                <p className={FRAME_CAPTION}>From the lab bench</p>
+                <p className={FRAME_CAPTION}>From our hands to yours.</p>
               </div>
             )}
           </div>

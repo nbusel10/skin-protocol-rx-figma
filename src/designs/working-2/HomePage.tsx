@@ -488,7 +488,7 @@ export default function HomePage({
                     />
                   </div>
                 </div>
-                <p className={FRAME_CAPTION}>From the lab bench</p>
+                <p className={FRAME_CAPTION}>From our hands to yours.</p>
               </div>
             )}
           </div>
@@ -595,8 +595,8 @@ export default function HomePage({
           </div>
           <div className="relative aspect-[4/3] min-h-[260px] min-[900px]:aspect-auto min-[900px]:min-h-full">
             <img
-              src="/designs/working/spa-room-wide.jpg"
-              alt="A quiet spa treatment room with a linen bed and a dusty rose throw"
+              src="/designs/working-2/skin-protocol-rx-spa-treatment-room-linen-bed-rose-throw.jpg"
+              alt="Quiet spa treatment room with a linen bed, dusty rose throw, and ceramic bowl on a stone pedestal"
               className="absolute inset-0 h-full w-full object-cover"
             />
             <p className={`${FRAME_CAPTION} text-[#F7F4EF]`}>Beyond the treatment room</p>
