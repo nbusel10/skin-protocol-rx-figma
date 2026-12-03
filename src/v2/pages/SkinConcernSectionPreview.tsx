@@ -37,9 +37,9 @@ const FAMILIES: { id: string; num: string; name: string; line: string; concernId
 const STARTS: Record<string, string[]> = {
   aging: ['bakuchiol-renewal-serum', 'amino-acid-serum'],
   brightening: ['brighten-glow-c-20', 'tripleglow-exfoliating-cleanser'],
-  hyperpigmentation: ['brighten-glow-c-20', 'brighten-glow-c-5'],
+  hyperpigmentation: ['brighten-glow-c-20', 'bakuchiol-renewal-serum'],
   'large-pores': ['clarifying-gel-cleanser', 'rosewater-niacinamide-toner'],
-  preventative: ['brighten-glow-c-5', 'hyaluronic-acid-serum'],
+  preventative: ['brighten-glow-c-20', 'hyaluronic-acid-serum'],
   'sun-damage': ['brighten-glow-c-20', 'bakuchiol-renewal-serum'],
   acne: ['clarifying-gel-cleanser', 'tripleglow-exfoliating-cleanser'],
   'dry-skin': ['rich-barrier-cream', 'hyaluronic-acid-serum'],

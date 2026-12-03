@@ -10,7 +10,6 @@ import {
   funQuestionById,
   optionalTreat,
   recommendedVitaminCId,
-  vitaminCReason,
   type FunQuestion,
   type FunQuestionId,
   type QuizConcern,
@@ -57,6 +56,7 @@ export type RestoredProtocol = {
   weekly: Product | null
   alternative: Product | null
   cleanserAlternative: Product | null
+  oilAlternative: Product | null
   bonus: Product | null
   tonerSwap: Product | null
   tonerOmitted: boolean
@@ -98,11 +98,31 @@ function isQuizSession(value: unknown): value is QuizSession {
 }
 
 /** Normalize legacy single `funAnswer` sessions into `funAnswers`. */
+const LEGACY_VITAMIN_C_5 = 'brighten-glow-c-5'
+const VITAMIN_C_20 = 'brighten-glow-c-20'
+
+function remapLegacyVitaminCId(id: string): string {
+  return id === LEGACY_VITAMIN_C_5 ? VITAMIN_C_20 : id
+}
+
 function normalizeSession(raw: unknown): QuizSession | null {
   if (!raw || typeof raw !== 'object') return null
   const value = raw as QuizSession & { funAnswer?: string }
   if (!Array.isArray(value.funAnswers)) {
     value.funAnswers = typeof value.funAnswer === 'string' && value.funAnswer ? [value.funAnswer] : []
+  }
+  if (typeof value.cChoiceId === 'string') value.cChoiceId = remapLegacyVitaminCId(value.cChoiceId)
+  if (typeof value.serumChoiceId === 'string') value.serumChoiceId = remapLegacyVitaminCId(value.serumChoiceId)
+  if (Array.isArray(value.addedIds)) {
+    value.addedIds = [...new Set(value.addedIds.map(remapLegacyVitaminCId))]
+  }
+  if (value.cartQty && typeof value.cartQty === 'object' && !Array.isArray(value.cartQty)) {
+    const nextQty: Record<string, number> = {}
+    for (const [id, qty] of Object.entries(value.cartQty)) {
+      const mapped = remapLegacyVitaminCId(id)
+      nextQty[mapped] = Math.max(nextQty[mapped] ?? 0, typeof qty === 'number' ? qty : 1)
+    }
+    value.cartQty = nextQty
   }
   return isQuizSession(value) ? value : null
 }
@@ -162,11 +182,12 @@ export function protocolFromSession(session: QuizSession): RestoredProtocol | nu
       weekly: result.weekly,
       alternative: result.alternative,
       cleanserAlternative: result.cleanserAlternative,
+      oilAlternative: result.oilAlternative,
       bonus: result.bonus,
       tonerSwap: result.tonerSwap,
       tonerOmitted: result.tonerOmitted,
       cRecommendedId: recommendedVitaminCId(answers),
-      cReason: vitaminCReason(answers),
+      cReason: '',
       treatOffer: session.treatAdded ? null : offer,
     }
   } catch {
@@ -204,6 +225,7 @@ export function useQuizSessionState() {
   const [cleanserAlternative, setCleanserAlternative] = useState<Product | null>(
     restored?.cleanserAlternative ?? null,
   )
+  const [oilAlternative, setOilAlternative] = useState<Product | null>(restored?.oilAlternative ?? null)
   const [bonus, setBonus] = useState<Product | null>(restored?.bonus ?? null)
   const [tonerSwap, setTonerSwap] = useState<Product | null>(restored?.tonerSwap ?? null)
   const [tonerOmitted, setTonerOmitted] = useState(restored?.tonerOmitted ?? false)
@@ -244,6 +266,7 @@ export function useQuizSessionState() {
     setRecommendations([])
     setAlternative(null)
     setCleanserAlternative(null)
+    setOilAlternative(null)
     setBonus(null)
     setTonerSwap(null)
     setTonerOmitted(false)
@@ -285,6 +308,8 @@ export function useQuizSessionState() {
     setAlternative,
     cleanserAlternative,
     setCleanserAlternative,
+    oilAlternative,
+    setOilAlternative,
     bonus,
     setBonus,
     tonerSwap,

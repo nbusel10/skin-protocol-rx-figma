@@ -434,38 +434,7 @@ Skin Concerns:
 
 Position as a potent vitamin C formula for experienced vitamin C users or customers seeking advanced brightening support.
 
-## Vitamin C Serum 5%
-
-Size: 1 oz
-
-Category:
-
-* Serums
-* Vitamin C
-* Brightening
-
-Skin Types:
-
-* Combination
-* Dry
-* Normal
-* Oily
-* Sensitive
-
-Skin Concerns:
-
-* Acne
-* Aging
-* Brightening
-* Hyperpigmentation
-* Large Pores
-* Preventative
-* Redness
-* Sun Damage
-
-Position as a gentler vitamin C option and an introduction to daily antioxidant support.
-
-## Clarifying Cleanser
+## Daily Refining Gel Cleanser
 
 Size: 8 oz
 

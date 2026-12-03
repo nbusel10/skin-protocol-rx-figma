@@ -69,7 +69,7 @@ export const INGREDIENTS: GlossaryIngredient[] = [
     id: 'ferulic-acid',
     name: 'Ferulic Acid',
     benefit: 'An antioxidant that stabilizes vitamin C and supports overall formula efficacy.',
-    productIds: ['brighten-glow-c-5', 'brighten-glow-c-20', 'tripleglow-exfoliating-cleanser'],
+    productIds: ['brighten-glow-c-20', 'tripleglow-exfoliating-cleanser'],
   },
   {
     id: 'gluconolactone',
@@ -77,7 +77,7 @@ export const INGREDIENTS: GlossaryIngredient[] = [
     benefit: 'A gentle polyhydroxy acid that supports mild renewal and formula preservation.',
     productIds: [
       'clarifying-cleanser', 'clarifying-gel-cleanser', 'tripleglow-exfoliating-cleanser',
-      'rosewater-niacinamide-toner', 'brighten-glow-c-5', 'brighten-glow-c-20',
+      'rosewater-niacinamide-toner', 'brighten-glow-c-20',
       'matrix-serum', 'amino-acid-serum', 'beauty-elixir-serum', 'bakuchiol-renewal-serum',
       'hydration-cloud-cream', 'rich-barrier-cream', 'eye-cream',
     ],
@@ -88,7 +88,7 @@ export const INGREDIENTS: GlossaryIngredient[] = [
     benefit: 'A classic humectant that draws moisture into skin and supports softness.',
     productIds: [
       'clarifying-cleanser', 'clarifying-gel-cleanser', 'tripleglow-exfoliating-cleanser',
-      'rosewater-niacinamide-toner', 'brighten-glow-c-5', 'brighten-glow-c-20',
+      'rosewater-niacinamide-toner', 'brighten-glow-c-20',
       'matrix-serum', 'amino-acid-serum', 'beauty-elixir-serum', 'bakuchiol-renewal-serum',
       'rich-barrier-cream', 'eye-cream',
     ],
@@ -118,7 +118,7 @@ export const INGREDIENTS: GlossaryIngredient[] = [
     name: 'L-Ascorbic Acid',
     aka: 'Vitamin C',
     benefit: 'A potent antioxidant that brightens, supports even tone, and defends against environmental stressors.',
-    productIds: ['brighten-glow-c-5', 'brighten-glow-c-20'],
+    productIds: ['brighten-glow-c-20'],
   },
   {
     id: 'licorice',
@@ -180,7 +180,7 @@ export const INGREDIENTS: GlossaryIngredient[] = [
     id: 'propanediol',
     name: 'Propanediol',
     benefit: 'A plant-derived solvent and humectant that supports absorption and comfort.',
-    productIds: ['tripleglow-exfoliating-cleanser', 'brighten-glow-c-5', 'brighten-glow-c-20', 'bakuchiol-renewal-serum', 'hydration-cloud-cream', 'amino-acid-serum'],
+    productIds: ['tripleglow-exfoliating-cleanser', 'brighten-glow-c-20', 'bakuchiol-renewal-serum', 'hydration-cloud-cream', 'amino-acid-serum'],
   },
   {
     id: 'amino-acids',

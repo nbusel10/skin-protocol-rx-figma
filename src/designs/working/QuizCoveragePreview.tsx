@@ -5,11 +5,10 @@ const PER_CHOICE = 258048
 
 const PRODUCTS = [
   'Chamomile cleanser',
-  'Gel cleanser',
+  'Daily Refining Gel',
   'Toner',
   'Bakuchiol',
   'Tri-peptide',
-  'Vitamin C 5%',
   'Vitamin C 20%',
   'Hyaluronic Acid',
   'Matrix',
@@ -23,19 +22,19 @@ const PRODUCTS = [
 
 /** Times each product is in the recommended routine. */
 const IN_ROUTINE = {
-  three: [188748, 69300, 193536, 0, 0, 0, 0, 38048, 26464, 0, 0, 177408, 80640, 0, 0],
-  four: [188748, 69300, 193536, 185254, 35284, 22801, 3820, 1644, 1576, 7669, 0, 177408, 80640, 0, 0],
-  six: [188748, 69300, 193536, 185254, 35284, 22801, 3820, 1644, 1576, 7669, 258048, 177408, 80640, 64512, 96012],
+  three: [175518, 82530, 193536, 0, 0, 0, 32004, 32508, 0, 0, 161280, 96768, 0, 0],
+  four: [175518, 82530, 193536, 50072, 80804, 60197, 30926, 26655, 9394, 0, 161280, 96768, 0, 0],
+  six: [175518, 82530, 193536, 50072, 80804, 60197, 30926, 26655, 9394, 258048, 161280, 96768, 64512, 96012],
 } as const
 
 /**
- * Times each product is an "Also consider" runner-up (serum or daily cleanser).
- * Index order matches PRODUCTS. Toner, creams, eye cream, oil, and TripleGlow stay 0.
+ * Times each product is an "Also consider" runner-up (serum, cleanser, or Holy Grail).
+ * Index order matches PRODUCTS. Toner, creams, eye cream, and TripleGlow stay 0.
  */
 const ALSO_CONSIDER = {
-  three: [63504, 181944, 0, 87535, 70115, 60050, 14552, 4523, 7619, 13636, 0, 0, 0, 0, 0],
-  four: [63504, 181944, 0, 54510, 80078, 74230, 14552, 7963, 11713, 14984, 0, 0, 0, 0, 0],
-  six: [63504, 181944, 0, 54510, 80078, 74230, 14552, 7963, 11713, 14984, 0, 0, 0, 0, 0],
+  three: [76734, 174006, 0, 64167, 63363, 57877, 27241, 25535, 19847, 0, 0, 0, 64512, 0],
+  four: [76734, 174006, 0, 65125, 52574, 52023, 34731, 32939, 20638, 0, 0, 0, 64512, 0],
+  six: [76734, 174006, 0, 65125, 52574, 52023, 34731, 32939, 20638, 0, 0, 0, 0, 0],
 } as const
 
 const GROUPS = [
@@ -237,8 +236,9 @@ export default function QuizCoveragePreview() {
           <p className="mt-1">
             If someone picks “4 products” but also answers “Often” on reactivity, the toner is left out, so the routine
             has 3 products (cleanser + serum + moisturizer). That happens in 64,512 of the 258,048 four-product
-            combinations (25%). The full choice always includes eye cream; oil is only added when Acne and Oily Skin
-            are not selected (25% of full combinations).
+            combinations (25%). The full choice always includes eye cream; Holy Grail Oil is in the Full routine whenever
+            Acne and Oily Skin are not selected (~25%), and shows as Also consider on 3- and 4-product choices in those
+            same cases.
           </p>
         </div>
       </div>

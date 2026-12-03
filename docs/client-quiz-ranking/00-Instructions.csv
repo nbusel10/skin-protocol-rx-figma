@@ -2,7 +2,7 @@ Section,Detail
 Workbook purpose,"Use this workbook to set product priorities for the Skin Protocol RX quiz. Your ranks drive which serum cleanser moisturizer and weekly polish are recommended."
 How rankings work,"For each skin concern list products in priority order. 1 = first choice (primary recommendation). 2 = next alternative and so on. Leave a product blank if it should not be recommended for that concern."
 Equal multi-concern scoring,"When a visitor selects more than one concern every concern counts equally. Products that appear high on many lists will win more often. That is why Bakuchiol currently dominates (~72% of serum recommendations)."
-Vitamin C note,"Brighten & Glow C 5% and 20% are alternatives not layered. The quiz picks 5% when Acne is selected or skin reacts Sometimes/Often; otherwise 20%."
+Vitamin C note,"Brighten & Glow C is 20% only. The 5% strength was removed from the line."
 Bakuchiol note,"Bakuchiol Renewal Serum is evening-only in the routine."
 Also consider,"The quiz shows the next-ranked serum and the losing daily cleanser as Also consider when they scored."
 How to fill,"1) Review Current rank columns (today's live quiz). 2) Enter your preferred order in Client rank columns (1 = top). 3) Add notes in Comments. 4) Return the completed file or share the Google Sheet."

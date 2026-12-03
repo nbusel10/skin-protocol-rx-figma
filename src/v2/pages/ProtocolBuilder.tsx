@@ -4,11 +4,6 @@ import {
   buildProtocol,
   optionalTreat,
   isEveningOnlySerum,
-  isVitaminC,
-  otherVitaminC,
-  vitaminCChoiceNote,
-  vitaminCPair,
-  vitaminCReason,
   recommendedVitaminCId,
   routineEntries,
   routinePeriodLabel,
@@ -118,50 +113,6 @@ function AddToCartButton({ added, onAdd }: { added: boolean; onAdd: () => void }
     >
       {added ? 'Added ✓' : 'Add to Cart'}
     </button>
-  )
-}
-
-function VitaminCChoice({
-  selectedId,
-  recommendedId,
-  reason,
-  onSelect,
-}: {
-  selectedId: string
-  recommendedId: string
-  reason: string
-  onSelect: (id: string) => void
-}) {
-  return (
-    <div className="mt-3">
-      <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Vitamin C strength">
-        {vitaminCPair().map(c => {
-          const selected = c.id === selectedId
-          return (
-            <button
-              key={c.id}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              onClick={() => onSelect(c.id)}
-              className="flex flex-col items-start gap-0.5 border px-3 py-2 text-left transition-colors"
-              style={{
-                borderColor: selected ? '#B88E91' : '#E4DDD4',
-                backgroundColor: selected ? '#F6F0F0' : '#fff',
-              }}
-            >
-              <span className="text-xs font-medium" style={{ color: selected ? '#8E6367' : '#45403F' }}>
-                {c.name.replace('Brighten & Glow C Serum ', '')} · ${c.price}
-              </span>
-              {c.id === recommendedId && (
-                <span className="text-[10px] tracking-widest uppercase text-rose">Recommended for you</span>
-              )}
-            </button>
-          )
-        })}
-      </div>
-      <p className="mt-2 text-xs text-charcoal/50">{vitaminCChoiceNote(reason)}</p>
-    </div>
   )
 }
 
@@ -376,17 +327,16 @@ export default function ProtocolBuilder({ onNavigate, onAddToCart }: ProtocolBui
     setAlternative,
     cleanserAlternative,
     setCleanserAlternative,
+    oilAlternative,
+    setOilAlternative,
     bonus,
     setBonus,
     tonerSwap,
     setTonerSwap,
     tonerOmitted,
     setTonerOmitted,
-    cRecommendedId,
     setCRecommendedId,
-    cReason,
     setCReason,
-    cChoiceId,
     setCChoiceId,
     done,
     setDone,
@@ -422,12 +372,6 @@ export default function ProtocolBuilder({ onNavigate, onAddToCart }: ProtocolBui
 
   const [emailModalOpen, setEmailModalOpen] = useState(false)
 
-  const withCChoice = (p: Product): Product => (isVitaminC(p) && cChoiceId && p.id !== cChoiceId ? otherVitaminC(p) : p)
-  const cPicker = (p: Product) =>
-    isVitaminC(p) ? (
-      <VitaminCChoice selectedId={p.id} recommendedId={cRecommendedId} reason={cReason} onSelect={setCChoiceId} />
-    ) : undefined
-
   const addToCart = (ids: string[]) => {
     const fresh = ids.filter(id => !addedIds.includes(id))
     if (!fresh.length) return
@@ -450,11 +394,12 @@ export default function ProtocolBuilder({ onNavigate, onAddToCart }: ProtocolBui
     setWeekly(result.weekly)
     setAlternative(result.alternative)
     setCleanserAlternative(result.cleanserAlternative)
+    setOilAlternative(result.oilAlternative)
     setBonus(result.bonus)
     setTonerSwap(result.tonerSwap)
     setTonerOmitted(result.tonerOmitted)
     setCRecommendedId(cId)
-    setCReason(vitaminCReason(answers))
+    setCReason('')
     setCChoiceId(cId)
     setTreatOffer(optionalTreat(answers))
     setTreatOpen(false)
@@ -462,12 +407,12 @@ export default function ProtocolBuilder({ onNavigate, onAddToCart }: ProtocolBui
     setDone(true)
   }
 
-  const routine = recommendations.map(withCChoice)
+  const routine = recommendations
   const emailedProducts = weekly ? [...routine, weekly] : routine
   const totalPrice = emailedProducts.reduce((s, p) => s + p.price, 0)
   const entries = routineEntries(routine)
-  const shownAlternative = alternative && withCChoice(alternative)
-  const shownTreatOffer = treatOffer && withCChoice(treatOffer)
+  const shownAlternative = alternative
+  const shownTreatOffer = treatOffer
   const note = tonerNote(tonerOmitted, tonerSwap)
 
   const QUESTIONS = [
@@ -575,12 +520,10 @@ export default function ProtocolBuilder({ onNavigate, onAddToCart }: ProtocolBui
                       added={addedIds.includes(product.id)}
                       onAdd={() => addToCart([product.id])}
                       onNavigate={onNavigate}
-                      extra={cPicker(product)}
                     />
                     {treatOffer && shownTreatOffer && product.protocolStep === 2 && (
                       <OptionalTreatSliver
                         product={shownTreatOffer}
-                        extra={cPicker(shownTreatOffer)}
                         open={treatOpen}
                         onToggle={() => setTreatOpen(open => !open)}
                         onAddToProtocol={() => {
@@ -632,7 +575,7 @@ export default function ProtocolBuilder({ onNavigate, onAddToCart }: ProtocolBui
             </div>
           )}
 
-          {(shownAlternative || cleanserAlternative) && (
+          {(shownAlternative || cleanserAlternative || oilAlternative) && (
             <div className="mb-10 space-y-4">
               <p className="text-[11px] tracking-[0.3em] uppercase text-rose mb-4">Also Consider</p>
               {shownAlternative && (
@@ -643,7 +586,6 @@ export default function ProtocolBuilder({ onNavigate, onAddToCart }: ProtocolBui
                   added={addedIds.includes(shownAlternative.id)}
                   onAdd={() => addToCart([shownAlternative.id])}
                   onNavigate={onNavigate}
-                  extra={cPicker(shownAlternative)}
                 />
               )}
               {cleanserAlternative && (
@@ -653,6 +595,16 @@ export default function ProtocolBuilder({ onNavigate, onAddToCart }: ProtocolBui
                   product={cleanserAlternative}
                   added={addedIds.includes(cleanserAlternative.id)}
                   onAdd={() => addToCart([cleanserAlternative.id])}
+                  onNavigate={onNavigate}
+                />
+              )}
+              {oilAlternative && (
+                <SuggestionRow
+                  eyebrow="Finishing oil"
+                  note="A nourishing last step for evenings. Add it after moisturizer when you want extra comfort."
+                  product={oilAlternative}
+                  added={addedIds.includes(oilAlternative.id)}
+                  onAdd={() => addToCart([oilAlternative.id])}
                   onNavigate={onNavigate}
                 />
               )}

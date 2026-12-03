@@ -4,14 +4,10 @@ import { getProtocolStepLabel, PROTECT_GUIDANCE, type Product } from '../../data
 import {
   formatFunAnswerLabels,
   isEveningOnlySerum,
-  isVitaminC,
-  otherVitaminC,
   REACTIVITY_OPTIONS,
   routineEntries,
   routinePeriodLabel,
   type RoutinePeriod,
-  vitaminCChoiceNote,
-  vitaminCPair,
 } from '../../lib/buildProtocol'
 import {
   loadQuizSession,
@@ -151,226 +147,8 @@ function summary(session: QuizSession): string {
   return `Based on your ${session.skinType.toLowerCase()} skin type${concernText}.${tail}`
 }
 
-function shownProduct(product: Product, choiceId: string): Product {
-  return isVitaminC(product) && choiceId && product.id !== choiceId ? otherVitaminC(product) : product
-}
-
 function serumPeriod(product: Product): RoutinePeriod {
   return isEveningOnlySerum(product) ? 'pm' : 'both'
-}
-
-function StrengthPills({
-  selectedId,
-  recommendedId,
-  active,
-  onSelect,
-}: {
-  selectedId: string
-  recommendedId: string
-  active: boolean
-  onSelect: (id: string) => void
-}) {
-  const pair = vitaminCPair()
-  const ordered = pair[0].id === recommendedId ? pair : [pair[1], pair[0]]
-  return (
-    <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Vitamin C strength">
-      {ordered.map(option => {
-        const selected = active && option.id === selectedId
-        return (
-          <button
-            key={option.id}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            onClick={event => {
-              event.stopPropagation()
-              onSelect(option.id)
-            }}
-            className={`rounded-full border px-3 py-1 text-[12px] leading-none ${selected ? 'border-[#2B2727] bg-[#2B2727] text-[#fffdfa]' : 'border-[#D6C3C2] text-[#2B2727] hover:border-[#ab8584]'}`}
-          >
-            {option.name.replace('Brighten & Glow C Serum ', '')}
-          </button>
-        )
-      })}
-    </div>
-  )
-}
-
-function VitaminCTitle({
-  strengthId,
-  recommendedId,
-  active,
-  compact = false,
-  onSelect,
-}: {
-  strengthId: string
-  recommendedId: string
-  active: boolean
-  compact?: boolean
-  onSelect: (id: string) => void
-}) {
-  const showStamp = !compact && active && strengthId === recommendedId
-  return (
-    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
-      <h2 className={`font-serif leading-snug ${compact ? 'text-[1.15rem]' : 'text-[1.35rem]'}`}>Brighten & Glow C Serum</h2>
-      <StrengthPills selectedId={strengthId} recommendedId={recommendedId} active={active} onSelect={onSelect} />
-      {showStamp ? (
-        <span className="text-[10px] font-semibold tracking-[0.14em] uppercase text-[#ab8584]">Recommended for you</span>
-      ) : null}
-    </div>
-  )
-}
-
-function ChoiceCard({
-  stamp,
-  selected,
-  product,
-  onSelect,
-  onView,
-  onAdd,
-  qty,
-  onQty,
-  onRemove,
-  title,
-  note,
-}: {
-  stamp: string
-  selected: boolean
-  product: Product
-  onSelect: () => void
-  onView: (id: string) => void
-  onAdd: () => void
-  qty: number
-  onQty: (qty: number) => void
-  onRemove: () => void
-  title: ReactNode
-  note?: string
-}) {
-  return (
-    <div
-      onClick={onSelect}
-      className={`flex cursor-pointer gap-5 border p-5 text-left ${selected ? 'border-[#ab8584] bg-[#f3eceb]' : 'border-[#D6C3C2] bg-transparent'}`}
-    >
-      <img src={product.image} alt="" className="h-24 w-20 shrink-0 object-contain" />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="text-[10px] font-semibold tracking-[0.14em] uppercase text-[#ab8584]">{stamp}</span>
-          <span className="shrink-0 text-[11px] tracking-wide text-[#2B2727]/60">{routinePeriodLabel(serumPeriod(product))}</span>
-        </div>
-        {title}
-        <p className="mt-1 text-sm text-[#2B2727]/75">{product.tagline}</p>
-        <p className="mt-2 text-sm font-semibold">${product.price}</p>
-        {note ? <p className="mt-3 text-xs italic leading-relaxed text-[#2B2727]/60">{note}</p> : null}
-      </div>
-      <div className="flex shrink-0 flex-col items-end gap-3">
-        <AddCartButton qty={qty} onAdd={onAdd} onQty={onQty} onRemove={onRemove} />
-        <QuietLink onClick={() => onView(product.id)}>View</QuietLink>
-      </div>
-    </div>
-  )
-}
-
-function VitaminCStep({
-  recommended,
-  alternative,
-  strengthId,
-  recommendedStrengthId,
-  usingAlternative,
-  reason,
-  onStrength,
-  onSelectAlternative,
-  onSelectRecommended,
-  onView,
-  onAdd,
-  qtyOf,
-  onQty,
-  onRemove,
-}: {
-  recommended: Product
-  alternative: Product
-  strengthId: string
-  recommendedStrengthId: string
-  usingAlternative: boolean
-  reason: string
-  onStrength: (id: string) => void
-  onSelectAlternative: () => void
-  onSelectRecommended: () => void
-  onView: (id: string) => void
-  onAdd: (id: string) => void
-  qtyOf: (id: string) => number
-  onQty: (id: string, qty: number) => void
-  onRemove: (id: string) => void
-}) {
-  const recommendedIsC = isVitaminC(recommended)
-  const vitaminC = shownProduct(recommendedIsC ? recommended : alternative, strengthId)
-  const vitaminCSelected = recommendedIsC ? !usingAlternative : usingAlternative
-  const other = recommendedIsC ? alternative : recommended
-  const title = (
-    <VitaminCTitle
-      strengthId={strengthId}
-      recommendedId={recommendedStrengthId}
-      active={vitaminCSelected}
-      compact
-      onSelect={onStrength}
-    />
-  )
-  const recommendedStamp = recommendedIsC && vitaminCSelected && strengthId !== recommendedStrengthId
-    ? '\u00a0'
-    : 'Recommended for you'
-  const vitaminCard = (
-    <ChoiceCard
-      stamp={recommendedIsC ? recommendedStamp : 'Also consider'}
-      selected={vitaminCSelected}
-      product={vitaminC}
-      onSelect={recommendedIsC ? onSelectRecommended : onSelectAlternative}
-      onView={onView}
-      onAdd={() => onAdd(vitaminC.id)}
-      qty={qtyOf(vitaminC.id)}
-      onQty={qty => onQty(vitaminC.id, qty)}
-      onRemove={() => onRemove(vitaminC.id)}
-      title={title}
-      note={vitaminCChoiceNote(reason)}
-    />
-  )
-  const otherCard = (
-    <ChoiceCard
-      stamp={recommendedIsC ? 'Also consider' : 'Recommended for you'}
-      selected={!vitaminCSelected}
-      product={other}
-      onSelect={recommendedIsC ? onSelectAlternative : onSelectRecommended}
-      onView={onView}
-      onAdd={() => onAdd(other.id)}
-      qty={qtyOf(other.id)}
-      onQty={qty => onQty(other.id, qty)}
-      onRemove={() => onRemove(other.id)}
-      title={<h2 className="mt-1 font-serif text-[1.15rem] leading-snug">{other.name}</h2>}
-    />
-  )
-
-  const choices = (
-    <>
-      <div className="grid grid-cols-1 gap-3">
-        {recommendedIsC ? vitaminCard : otherCard}
-        {recommendedIsC ? otherCard : vitaminCard}
-      </div>
-      {vitaminCSelected ? null : (
-        <p className="mt-3 text-xs leading-relaxed text-[#2B2727]/60">
-          These two treatments ranked 1st based on your answers. Choose either one for this step.
-        </p>
-      )}
-    </>
-  )
-  return (
-    <div className="flex gap-5">
-      <StepMark mark={String(recommended.protocolStep).padStart(2, '0')} />
-      <div className="min-w-0 flex-1">
-        <p className="mb-3 text-[11px] font-semibold tracking-[0.16em] uppercase text-[#ab8584]">
-          {getProtocolStepLabel(recommended.protocolStep)}
-        </p>
-        {choices}
-      </div>
-    </div>
-  )
 }
 
 function SerumOptions({
@@ -437,7 +215,6 @@ export default function ProtocolResults({
   if (!session || !built) return null
 
   const current = session
-  const choiceId = current.cChoiceId
   const step3 = built.products.find(product => product.protocolStep === 3) ?? null
   const runnerUp = built.alternative
   const routinePair = step3 && runnerUp && step3.id !== runnerUp.id ? { recommended: step3, alternative: runnerUp } : null
@@ -445,26 +222,23 @@ export default function ProtocolResults({
     ? { recommended: built.treatOffer, alternative: runnerUp }
     : null
   const activePair = routinePair ?? treatPair
-  const pairIncludesC = Boolean(activePair && (isVitaminC(activePair.recommended) || isVitaminC(activePair.alternative)))
   const usingAlternative = Boolean(activePair && current.serumChoiceId === activePair.alternative.id)
   const chosenSerum = activePair ? (usingAlternative ? activePair.alternative : activePair.recommended) : null
   const products = chosenSerum
     ? built.products.map(product => (product.protocolStep === 3 ? chosenSerum : product))
     : built.products
-  const entries = routineEntries(products).map(entry => ({
-    ...entry,
-    product: shownProduct(entry.product, choiceId),
-  }))
-  const weekly = built.weekly ? shownProduct(built.weekly, choiceId) : null
-  const alternative = !activePair && runnerUp ? shownProduct(runnerUp, choiceId) : null
+  const entries = routineEntries(products)
+  const weekly = built.weekly ?? null
+  const alternative = !activePair && runnerUp ? runnerUp : null
   const cleanserAlternative = built.cleanserAlternative
+  const oilAlternative = built.oilAlternative
   const treatOffer = built.treatOffer
-    ? shownProduct(treatPair && usingAlternative ? treatPair.alternative : built.treatOffer, choiceId)
+    ? (treatPair && usingAlternative ? treatPair.alternative : built.treatOffer)
     : null
   const serumOptions = activePair
     ? [
-        { id: activePair.recommended.id, product: shownProduct(activePair.recommended, choiceId), stamp: 'Recommended for you' },
-        { id: activePair.alternative.id, product: shownProduct(activePair.alternative, choiceId), stamp: 'Also consider' },
+        { id: activePair.recommended.id, product: activePair.recommended, stamp: 'Recommended for you' },
+        { id: activePair.alternative.id, product: activePair.alternative, stamp: 'Also consider' },
       ]
     : null
   const selectedSerumId = activePair ? (usingAlternative ? activePair.alternative.id : activePair.recommended.id) : ''
@@ -473,17 +247,6 @@ export default function ProtocolResults({
     (sum, product) => sum + product.price,
     0,
   )
-
-  function chooseVitaminC(id: string) {
-    const vitaminSerumId = activePair && isVitaminC(activePair.recommended)
-      ? activePair.recommended.id
-      : activePair && isVitaminC(activePair.alternative)
-        ? activePair.alternative.id
-        : ''
-    const next = { ...current, cChoiceId: id, ...(vitaminSerumId ? { serumChoiceId: vitaminSerumId } : {}) }
-    saveQuizSession(next)
-    setSession(next)
-  }
 
   function chooseSerum(id: string) {
     const next = { ...current, serumChoiceId: id }
@@ -508,7 +271,6 @@ export default function ProtocolResults({
     for (const product of [step3, runnerUp]) {
       if (!product) continue
       drop.add(product.id)
-      if (isVitaminC(product)) drop.add(otherVitaminC(product).id)
     }
     const addedIds = current.addedIds.filter(id => !drop.has(id))
     const cartQty = { ...current.cartQty }
@@ -580,63 +342,27 @@ export default function ProtocolResults({
           {entries.map(({ product, period }) => (
             <Fragment key={product.id}>
             <li className="group border border-[#D6C3C2] bg-[#fffdfa] p-5">
-              {product.protocolStep === 3 && activePair && pairIncludesC && !current.treatAdded ? (
-                <VitaminCStep
-                  recommended={activePair.recommended}
-                  alternative={shownProduct(activePair.alternative, choiceId)}
-                  strengthId={choiceId || built.cRecommendedId}
-                  recommendedStrengthId={built.cRecommendedId}
-                  usingAlternative={usingAlternative}
-                  reason={built.cReason}
-                  onStrength={chooseVitaminC}
-                  onSelectAlternative={() => chooseSerum(activePair.alternative.id)}
-                  onSelectRecommended={() => chooseSerum(activePair.recommended.id)}
-                  onView={onViewProduct}
-                  onAdd={id => addToCart([id])}
-                  qtyOf={qtyOf}
-                  onQty={setCartQty}
-                  onRemove={removeFromCart}
-                />
-              ) : (
-                <>
-                  <div className="flex gap-5">
-                    <StepMark mark={String(product.protocolStep).padStart(2, '0')} />
-                    <img src={product.image} alt="" className="h-24 w-20 shrink-0 object-contain" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#ab8584]">
-                          {getProtocolStepLabel(product.protocolStep)}
-                        </p>
-                        <p className="shrink-0 text-[11px] tracking-wide text-[#2B2727]/60">{routinePeriodLabel(period)}</p>
-                      </div>
-                      {isVitaminC(product) ? (
-                        <VitaminCTitle
-                          strengthId={product.id}
-                          recommendedId={built.cRecommendedId}
-                          active
-                          compact={Boolean(serumOptions)}
-                          onSelect={chooseVitaminC}
-                        />
-                      ) : (
-                        <h2 className="mt-1 font-serif text-[1.35rem] leading-snug">{product.name}</h2>
-                      )}
-                      <p className="mt-1 text-sm text-[#2B2727]/75">{product.tagline}</p>
-                      <p className="mt-2 text-sm font-semibold">${product.price}</p>
-                      {isVitaminC(product) && (
-                        <p className="mt-3 text-xs italic leading-relaxed text-[#2B2727]/60">
-                          {vitaminCChoiceNote(built.cReason)}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex shrink-0 flex-col items-end gap-3">
-                      <AddCartButton qty={qtyOf(product.id)} onAdd={() => addToCart([product.id])} onQty={qty => setCartQty(product.id, qty)} onRemove={() => removeFromCart(product.id)} />
-                      <QuietLink onClick={() => onViewProduct(product.id)}>View</QuietLink>
-                    </div>
+              <div className="flex gap-5">
+                <StepMark mark={String(product.protocolStep).padStart(2, '0')} />
+                <img src={product.image} alt="" className="h-24 w-20 shrink-0 object-contain" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#ab8584]">
+                      {getProtocolStepLabel(product.protocolStep)}
+                    </p>
+                    <p className="shrink-0 text-[11px] tracking-wide text-[#2B2727]/60">{routinePeriodLabel(period)}</p>
                   </div>
-                  {serumOptions && product.protocolStep === 3 && (
-                    <SerumOptions options={serumOptions} selectedId={selectedSerumId} onSelect={chooseSerum} cue={current.treatAdded} />
-                  )}
-                </>
+                  <h2 className="mt-1 font-serif text-[1.35rem] leading-snug">{product.name}</h2>
+                  <p className="mt-1 text-sm text-[#2B2727]/75">{product.tagline}</p>
+                  <p className="mt-2 text-sm font-semibold">${product.price}</p>
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-3">
+                  <AddCartButton qty={qtyOf(product.id)} onAdd={() => addToCart([product.id])} onQty={qty => setCartQty(product.id, qty)} onRemove={() => removeFromCart(product.id)} />
+                  <QuietLink onClick={() => onViewProduct(product.id)}>View</QuietLink>
+                </div>
+              </div>
+              {serumOptions && product.protocolStep === 3 && (
+                <SerumOptions options={serumOptions} selectedId={selectedSerumId} onSelect={chooseSerum} cue={current.treatAdded} />
               )}
               {product.protocolStep === 3 && current.treatAdded && (
                 <div className="mt-4 flex justify-end">
@@ -686,24 +412,9 @@ export default function ProtocolResults({
                           </p>
                           <p className="shrink-0 text-[11px] tracking-wide text-[#2B2727]/60">{routinePeriodLabel(serumPeriod(treatOffer))}</p>
                         </div>
-                        {isVitaminC(treatOffer) ? (
-                          <VitaminCTitle
-                            strengthId={treatOffer.id}
-                            recommendedId={built.cRecommendedId}
-                            active={!usingAlternative}
-                            compact
-                            onSelect={chooseVitaminC}
-                          />
-                        ) : (
-                          <h2 className="mt-1 font-serif text-[1.35rem] leading-snug">{treatOffer.name}</h2>
-                        )}
+                        <h2 className="mt-1 font-serif text-[1.35rem] leading-snug">{treatOffer.name}</h2>
                         <p className="mt-1 text-sm text-[#2B2727]/75">{treatOffer.tagline}</p>
                         <p className="mt-2 text-sm font-semibold">${treatOffer.price}</p>
-                        {isVitaminC(treatOffer) && (
-                          <p className="mt-3 text-xs italic leading-relaxed text-[#2B2727]/60">
-                            {vitaminCChoiceNote(built.cReason)}
-                          </p>
-                        )}
                       </div>
                       <div className="flex shrink-0 flex-col items-end gap-2">
                         <button
@@ -779,7 +490,7 @@ export default function ProtocolResults({
           </div>
         )}
 
-        {(alternative || cleanserAlternative) && (
+        {(alternative || cleanserAlternative || oilAlternative) && (
           <div className="mt-10">
             <p className="text-[13px] font-semibold tracking-[0.21em] uppercase text-[#ab8584]">Also consider</p>
             <div className="mt-4 space-y-4">
@@ -817,6 +528,28 @@ export default function ProtocolResults({
                       onRemove={() => removeFromCart(cleanserAlternative.id)}
                     />
                     <QuietLink onClick={() => onViewProduct(cleanserAlternative.id)}>View</QuietLink>
+                  </div>
+                </div>
+              )}
+              {oilAlternative && (
+                <div className="flex gap-5 border border-[#D6C3C2] bg-[#fffdfa] p-5">
+                  <img src={oilAlternative.image} alt="" className="h-24 w-20 shrink-0 object-contain" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#ab8584]">Finishing oil</p>
+                    <h2 className="mt-1 font-serif text-[1.35rem] leading-snug">{oilAlternative.name}</h2>
+                    <p className="mt-1 text-sm text-[#2B2727]/75">
+                      A nourishing last step for evenings. Add it after moisturizer when you want extra comfort.
+                    </p>
+                    <p className="mt-2 text-sm font-semibold">${oilAlternative.price}</p>
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end justify-center gap-2">
+                    <AddCartButton
+                      qty={qtyOf(oilAlternative.id)}
+                      onAdd={() => addToCart([oilAlternative.id])}
+                      onQty={qty => setCartQty(oilAlternative.id, qty)}
+                      onRemove={() => removeFromCart(oilAlternative.id)}
+                    />
+                    <QuietLink onClick={() => onViewProduct(oilAlternative.id)}>View</QuietLink>
                   </div>
                 </div>
               )}

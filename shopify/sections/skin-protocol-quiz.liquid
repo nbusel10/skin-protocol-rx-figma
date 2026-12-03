@@ -6,10 +6,10 @@
   1. Create a manual collection named "Protocol Quiz" with quiz-eligible products
      (exclude starter sets and seasonal SKUs). Preferred catalog from Master Ingredient List:
        - Chamomile Cream Cleanser              (handle: clarifying-cleanser)
-       - Clarifying Gel Cleanser               (handle: clarifying-gel-cleanser)
+       - Daily Refining Gel Cleanser           (handle: clarifying-gel-cleanser)
        - TripleGlow Exfoliating Cleanser       (handle: tripleglow-exfoliating-cleanser) — optional weekly
        - Niacinamide Rosewater Restorative Toner (handle: rosewater-niacinamide-toner)
-       - Brighten & Glow C Serum / Vitamin C   (handle: vitamin-c-5-serum) — 5% / 20% variants
+       - Brighten & Glow C Serum / Vitamin C   (handle: brighten-glow-c-20 / vitamin-c-20-serum)
        - Hyaluronic Acid Serum                 (handle: hyaluronic-acid-serum)
        - Hydration Cloud Cream                 (handle: hydration-cloud-cream)
        - Rich Barrier Cream                    (handle: rich-barrier-cream)
@@ -937,33 +937,33 @@
         skinTypes: ALL_SKIN.slice(),
         concerns: ALL_CONCERNS.slice()
       },
+      'brighten-glow-c-20': {
+        step: 'vitamin-c',
+        typeLabel: 'Serums',
+        vitaminC: true,
+        skinTypes: ALL_SKIN.slice(),
+        concerns: ['Acne', 'Aging', 'Brightening', 'Hyperpigmentation', 'Large Pores', 'Preventative', 'Sun Damage']
+      },
+      'vitamin-c-20-serum': {
+        step: 'vitamin-c',
+        typeLabel: 'Serums',
+        vitaminC: true,
+        skinTypes: ALL_SKIN.slice(),
+        concerns: ['Acne', 'Aging', 'Brightening', 'Hyperpigmentation', 'Large Pores', 'Preventative', 'Sun Damage']
+      },
       'vitamin-c-5-serum': {
         step: 'vitamin-c',
         typeLabel: 'Serums',
         vitaminC: true,
         skinTypes: ALL_SKIN.slice(),
-        concerns: ['Acne', 'Aging', 'Brightening', 'Dry Skin', 'Eye Area', 'Hyperpigmentation', 'Large Pores', 'Preventative', 'Redness', 'Sun Damage']
+        concerns: ['Acne', 'Aging', 'Brightening', 'Hyperpigmentation', 'Large Pores', 'Preventative', 'Sun Damage']
       },
       'brighten-glow-c-5': {
         step: 'vitamin-c',
         typeLabel: 'Serums',
         vitaminC: true,
         skinTypes: ALL_SKIN.slice(),
-        concerns: ['Acne', 'Aging', 'Brightening', 'Dry Skin', 'Eye Area', 'Hyperpigmentation', 'Large Pores', 'Preventative', 'Redness', 'Sun Damage']
-      },
-      'brighten-glow-c-20': {
-        step: 'vitamin-c',
-        typeLabel: 'Serums',
-        vitaminC: true,
-        skinTypes: ['Combination', 'Dry', 'Normal', 'Oily'],
-        concerns: ['Aging', 'Brightening', 'Hyperpigmentation', 'Large Pores', 'Preventative', 'Sun Damage']
-      },
-      'vitamin-c-20-serum': {
-        step: 'vitamin-c',
-        typeLabel: 'Serums',
-        vitaminC: true,
-        skinTypes: ['Combination', 'Dry', 'Normal', 'Oily'],
-        concerns: ['Aging', 'Brightening', 'Hyperpigmentation', 'Large Pores', 'Preventative', 'Sun Damage']
+        concerns: ['Acne', 'Aging', 'Brightening', 'Hyperpigmentation', 'Large Pores', 'Preventative', 'Sun Damage']
       },
       'hyaluronic-acid-serum': {
         step: 'hyaluronic',
@@ -1120,7 +1120,12 @@
         meta.step = 'cleanser';
         meta.cleanserKind = 'exfoliating';
         meta.typeLabel = 'Cleansers';
-      } else if (h.indexOf('gel-cleanser') !== -1 || t.indexOf('gel cleanser') !== -1) {
+      } else if (
+        h.indexOf('gel-cleanser') !== -1 ||
+        t.indexOf('gel cleanser') !== -1 ||
+        t.indexOf('daily refining') !== -1 ||
+        t.indexOf('refining gel') !== -1
+      ) {
         meta.step = 'cleanser';
         meta.cleanserKind = 'gel';
         meta.typeLabel = 'Cleansers';
@@ -1140,7 +1145,7 @@
         meta.step = 'vitamin-c';
         meta.typeLabel = 'Serums';
         meta.vitaminC = true;
-        meta.concerns = QUIZ_CATALOG['vitamin-c-5-serum'].concerns.slice();
+        meta.concerns = QUIZ_CATALOG['brighten-glow-c-20'].concerns.slice();
       } else if (h.indexOf('hyaluronic') !== -1 || t.indexOf('hyaluronic') !== -1) {
         meta.step = 'hyaluronic';
         meta.typeLabel = 'Serums';
@@ -1263,24 +1268,13 @@
       return out;
     }
 
-    function resolveVitaminC(product, preferGentle) {
+    function resolveVitaminC(product) {
       var variants = product.variants || [];
       if (!variants.length) return product;
 
-      var v5 = findVariantByStrength(variants, '5%');
       var v20 = findVariantByStrength(variants, '20%');
       var available = pick(variants, function (v) { return v.available; });
-      var chosen;
-
-      if (preferGentle) {
-        chosen = v5 || available || v20 || variants[0];
-      } else if (v20 && v20.available) {
-        chosen = v20;
-      } else if (v20) {
-        chosen = v20;
-      } else {
-        chosen = available || v5 || variants[0];
-      }
+      var chosen = v20 || available || variants[0];
 
       return applyVariant(product, chosen);
     }
@@ -1372,13 +1366,17 @@
         pick(catalog(), function (p) { return p.cleanserKind === 'chamomile' || hasStep(p, 'cleanser'); });
     }
 
-    function pickVitaminC(preferGentle) {
-      if (preferGentle) {
-        return byHandle(['brighten-glow-c-5', 'vitamin-c-5-serum']) ||
-          resolveVitaminC(pick(catalog(), function (p) { return p.vitaminC || hasStep(p, 'vitamin-c'); }), true);
-      }
+    function pickVitaminC() {
       return byHandle(['brighten-glow-c-20', 'vitamin-c-20-serum']) ||
-        resolveVitaminC(pick(catalog(), function (p) { return p.vitaminC || hasStep(p, 'vitamin-c'); }), false);
+        resolveVitaminC(pick(catalog(), function (p) {
+          if (!(p.vitaminC || hasStep(p, 'vitamin-c'))) return false;
+          var h = (p.handle || '').toLowerCase();
+          var t = (p.title || '').toLowerCase();
+          // Skip discontinued 5% SKUs if they remain in the collection.
+          if (h.indexOf('c-5') !== -1 || h.indexOf('5-serum') !== -1) return false;
+          if (t.indexOf('5%') !== -1 && t.indexOf('20%') === -1) return false;
+          return true;
+        }));
     }
 
     function pickMoisturizer() {
@@ -1400,7 +1398,7 @@
         return preferGentle ? byHandle(['matrix-serum']) : byHandle(['bakuchiol-renewal-serum']);
       }
       if (hasConcern('Hyperpigmentation') || hasConcern('Brightening') || hasConcern('Sun Damage')) {
-        return pickVitaminC(preferGentle);
+        return pickVitaminC();
       }
       if (hasConcern('Aging')) return byHandle(['bakuchiol-renewal-serum']);
       if (hasConcern('Redness')) return byHandle(['matrix-serum']);

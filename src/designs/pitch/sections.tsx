@@ -110,7 +110,7 @@ export function Steps({ dark = false, callout = false, action }: { dark?: boolea
   return (
     <>
       <div className="steps">
-        <div className="step"><small>01 / Cleanse</small><h3>Begin with the right cleanse.</h3><p>Choose Chamomile Cream Cleanser, Clarifying Gel Cleanser, or TripleGlow Exfoliating Cleanser based on your skin and frequency needs.</p></div>
+        <div className="step"><small>01 / Cleanse</small><h3>Begin with the right cleanse.</h3><p>Choose Chamomile Cream Cleanser, Daily Refining Gel Cleanser, or TripleGlow Exfoliating Cleanser based on your skin and frequency needs.</p></div>
         <div className="step"><small>02 / Treat</small><h3>Target what matters most.</h3><p>Layer Niacinamide Rosewater Restorative Toner, then add a serum such as Hyaluronic Acid Serum, Matrix Serum, Bakuchiol Serum, or Brighten & Glow C.</p></div>
         <div className="step"><small>03 / Hydrate</small><h3>Replenish and support.</h3><p>Follow with Hydration Cloud Cream for lighter moisture or Rich Barrier Cream when skin needs more comfort and support.</p></div>
         <div className="step"><small>04 / Protect</small><h3>Finish thoughtfully.</h3><p>In the morning, complete the routine with SPF. At night, The Holy Grail Oil or Eye Recovery Complex can be added where helpful.</p></div>

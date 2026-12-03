@@ -144,12 +144,14 @@ export interface ProtocolAnswers {
 export interface ProtocolRecommendation {
   products: Product[]
   weekly: Product | null
-  /** Highest-scoring serum, at the recommended vitamin C strength when it is C. */
+  /** Highest-scoring serum (Brighten & Glow C when C wins). */
   serum: Product
   /** Best-scoring serum other than the one in the routine or offered. */
   alternative: Product | null
   /** Other daily cleanser when it scored but lost; never part of the routine total. */
   cleanserAlternative: Product | null
+  /** Holy Grail when allowed but not in the routine; never part of the routine total. */
+  oilAlternative: Product | null
   /** Extra suggestion driven by the fun question; never part of the routine total. */
   bonus: Product | null
   /** Calming serum that took the toner's place on an "often" Essentials routine. */
@@ -178,7 +180,6 @@ const IDS = {
   gel: 'clarifying-gel-cleanser',
   tripleglow: 'tripleglow-exfoliating-cleanser',
   toner: 'rosewater-niacinamide-toner',
-  c5: 'brighten-glow-c-5',
   c20: 'brighten-glow-c-20',
   ha: 'hyaluronic-acid-serum',
   matrix: 'matrix-serum',
@@ -193,20 +194,20 @@ const IDS = {
 
 /** Client serum guide: per concern, serums in priority order. */
 export const SERUM_RANKINGS: Record<QuizConcern, SerumKey[]> = {
-  'Fine Lines & Firmness': ['peptide', 'bakuchiol', 'elixir', 'ha'],
-  Aging: ['peptide', 'bakuchiol', 'c', 'matrix'],
-  'Dark Spots & Uneven Skin Tone': ['c', 'bakuchiol', 'matrix'],
-  Dullness: ['c', 'bakuchiol', 'elixir'],
+  'Fine Lines & Firmness': ['peptide', 'elixir', 'bakuchiol', 'ha'],
+  Aging: ['peptide', 'c', 'bakuchiol', 'matrix'],
+  'Dark Spots & Uneven Skin Tone': ['c', 'matrix', 'bakuchiol'],
+  Dullness: ['elixir', 'c', 'bakuchiol'],
   'Large Pores': ['bakuchiol', 'peptide', 'c', 'ha', 'matrix'],
-  Dryness: ['elixir', 'ha', 'peptide', 'matrix'],
-  Acne: ['c', 'bakuchiol', 'ha', 'peptide'],
-  'Oily Skin': ['bakuchiol', 'matrix', 'ha'],
+  Dryness: ['ha', 'elixir', 'peptide', 'matrix'],
+  Acne: ['c', 'ha', 'bakuchiol', 'peptide'],
+  'Oily Skin': ['matrix', 'bakuchiol', 'ha'],
 }
 
 export type CleanserKey = 'chamomile' | 'gel'
 
 /**
- * Client cleanser guide: daily picks only (Chamomile / Purifying gel).
+ * Client cleanser guide: daily picks only (Chamomile / Daily Refining Gel).
  * Dullness and Dark Spots score daily by skin type instead of a fixed list.
  */
 export const CLEANSER_RANKINGS: Record<QuizConcern, CleanserKey[]> = {
@@ -216,8 +217,8 @@ export const CLEANSER_RANKINGS: Record<QuizConcern, CleanserKey[]> = {
   Dryness: ['chamomile', 'gel'],
   Dullness: [],
   'Dark Spots & Uneven Skin Tone': [],
-  'Fine Lines & Firmness': ['chamomile'],
-  Aging: ['chamomile'],
+  'Fine Lines & Firmness': ['chamomile', 'gel'],
+  Aging: ['chamomile', 'gel'],
 }
 
 const CLEANSER_RANK_POINTS = [3, 1]
@@ -225,19 +226,33 @@ const DULL_DAILY_POINTS = 3
 const CLEANSER_ORDER: CleanserKey[] = ['chamomile', 'gel']
 const SKIN_TYPE_DAILY_CONCERNS: QuizConcern[] = ['Dullness', 'Dark Spots & Uneven Skin Tone']
 
-const RANK_POINTS = [4, 3, 2, 1, 1]
+/** #1 outweighs stacked #2s so dedicated concern winners beat generalists. */
+const RANK_POINTS = [5, 2, 2, 1, 1]
 const SKIN_TYPE_NUDGES: Partial<Record<QuizSkinType, Partial<Record<SerumKey, number>>>> = {
-  Dry: { elixir: 2 },
-  Oily: { matrix: 2 },
+  Dry: { ha: 3, elixir: 1 },
+  Oily: { matrix: 3 },
 }
 const REACTIVITY_NUDGES: Partial<Record<Reactivity, Partial<Record<SerumKey, number>>>> = {
-  often: { matrix: 1, ha: 1 },
+  often: { matrix: 3, ha: 2 },
 }
 const FUN_NUDGE = 1
+/** Extra points for each serum that is #1 for at least one selected concern. */
+const OWN_CONCERN_BOOST = 2
 const NO_CONCERN_FALLBACK: SerumKey = 'peptide'
 const NO_CONCERN_POINTS = 1
 /** Final tie-break when points and first-place rankings are equal. */
 const SERUM_ORDER: SerumKey[] = ['peptide', 'c', 'bakuchiol', 'ha', 'elixir', 'matrix']
+/** Concerns that strengthen Holy Grail on a Full routine (Acne / Oily Skin still block). */
+const OIL_SCORE_CONCERNS: QuizConcern[] = [
+  'Dryness',
+  'Fine Lines & Firmness',
+  'Aging',
+  'Dullness',
+  'Dark Spots & Uneven Skin Tone',
+]
+const OIL_SIGNAL_POINTS = 2
+/** Full routines that are not Acne/Oily always get oil; concerns add score for Also-consider logic. */
+const OIL_FULL_BASE = 2
 
 const SERUM_IDS: Record<Exclude<SerumKey, 'c'>, string> = {
   peptide: IDS.peptide,
@@ -284,13 +299,19 @@ export function scoreSerums(answers: ProtocolAnswers): SerumScore[] {
   const points = Object.fromEntries(SERUM_ORDER.map(k => [k, 0])) as Record<SerumKey, number>
   const firsts = Object.fromEntries(SERUM_ORDER.map(k => [k, 0])) as Record<SerumKey, number>
 
+  const ownConcern = new Set<SerumKey>()
   for (const concern of answers.concerns) {
     SERUM_RANKINGS[concern].forEach((key, rank) => {
       points[key] += RANK_POINTS[rank] ?? 0
-      if (rank === 0) firsts[key] += 1
+      if (rank === 0) {
+        firsts[key] += 1
+        ownConcern.add(key)
+      }
     })
   }
   if (!answers.concerns.length) points[NO_CONCERN_FALLBACK] += NO_CONCERN_POINTS
+
+  for (const key of ownConcern) points[key] += OWN_CONCERN_BOOST
 
   const nudges = [SKIN_TYPE_NUDGES[answers.skinType], REACTIVITY_NUDGES[answers.reactivity]]
   for (const nudge of nudges) {
@@ -305,47 +326,23 @@ export function scoreSerums(answers: ProtocolAnswers): SerumScore[] {
   )
 }
 
-export function recommendedVitaminCId(answers: Pick<ProtocolAnswers, 'concerns' | 'reactivity'>): string {
-  return answers.concerns.includes('Acne') || isReactive(answers) ? IDS.c5 : IDS.c20
-}
-
-const ACNE_STRENGTH_NOTE = 'Gentler strength is recommended for acne-prone skin, but you may choose stronger if preferred.'
-
-/** One line explaining why the recommended vitamin C strength was chosen. */
-export function vitaminCReason(answers: Pick<ProtocolAnswers, 'concerns' | 'reactivity'>): string {
-  if (isReactive(answers)) return 'Gentler for skin that reacts sometimes or often.'
-  if (answers.concerns.includes('Acne')) return ACNE_STRENGTH_NOTE
-  return 'Full strength for visible brightening, since your skin rarely reacts.'
-}
-
-/** Reason plus the strength-choice line, without repeating it for the acne note. */
-export function vitaminCChoiceNote(reason: string): string {
-  if (reason === ACNE_STRENGTH_NOTE) return reason
-  return `${reason} You can choose the other strength if you prefer.`
+/** Sole Brighten & Glow C SKU (20%). Kept as a function for quiz session wiring. */
+export function recommendedVitaminCId(_answers?: Pick<ProtocolAnswers, 'concerns' | 'reactivity'>): string {
+  return IDS.c20
 }
 
 export function isVitaminC(product: Product): boolean {
-  return product.id === IDS.c5 || product.id === IDS.c20
+  return product.id === IDS.c20
 }
 
-/** Both Brighten & Glow C strengths, 5% first. */
-export function vitaminCPair(): [Product, Product] {
-  return [byId(IDS.c5), byId(IDS.c20)]
-}
-
-/** The other Brighten & Glow C strength. */
-export function otherVitaminC(product: Product): Product {
-  return byId(product.id === IDS.c5 ? IDS.c20 : IDS.c5)
-}
-
-function serumProduct(key: SerumKey, answers: ProtocolAnswers): Product {
-  return byId(key === 'c' ? recommendedVitaminCId(answers) : SERUM_IDS[key])
+function serumProduct(key: SerumKey, _answers: ProtocolAnswers): Product {
+  return byId(key === 'c' ? IDS.c20 : SERUM_IDS[key])
 }
 
 /**
  * Expected daily product count.
  * Essentials: cleanser + toner (or a calming serum on "often") + moisturizer.
- * Moderate adds one serum; "often" drops the toner. Complete adds eye cream and, unless acne or oily, oil.
+ * Moderate adds one serum; "often" drops the toner. Complete adds eye cream and oil when scored in.
  */
 export function protocolSize(answers: ProtocolAnswers): number {
   if (answers.stepsPreference === 'minimal') return 3
@@ -357,12 +354,35 @@ export function protocolSize(answers: ProtocolAnswers): number {
   return n
 }
 
-function includesOil(answers: ProtocolAnswers): boolean {
-  return answers.stepsPreference === 'complete' && !oilExcluded(answers)
-}
-
 function oilExcluded(answers: ProtocolAnswers): boolean {
   return hasConcern(answers.concerns, ['Acne', 'Oily Skin'])
+}
+
+/**
+ * Holy Grail score. Blocked for Acne / Oily Skin.
+ * Full routines get a base score (always included when allowed); concerns and Dry skin add more.
+ * Non-Full paths can still score for Also consider.
+ */
+export function oilScore(answers: ProtocolAnswers): number {
+  if (oilExcluded(answers)) return 0
+  let score = 0
+  if (answers.stepsPreference === 'complete') score += OIL_FULL_BASE
+  for (const concern of OIL_SCORE_CONCERNS) {
+    if (answers.concerns.includes(concern)) score += OIL_SIGNAL_POINTS
+  }
+  if (answers.skinType === 'Dry') score += OIL_SIGNAL_POINTS
+  return score
+}
+
+function includesOil(answers: ProtocolAnswers): boolean {
+  return answers.stepsPreference === 'complete' && oilScore(answers) > 0
+}
+
+/** Also consider oil whenever Acne/Oily do not block it and it is not already in the routine or bonus. */
+function pickOilAlternative(answers: ProtocolAnswers, taken: Product[]): Product | null {
+  if (oilExcluded(answers)) return null
+  if (taken.some(p => p.id === IDS.oil)) return null
+  return byId(IDS.oil)
 }
 
 function tripleGlowExcluded(answers: ProtocolAnswers): boolean {
@@ -383,7 +403,7 @@ export interface CleanserPick {
   alternative: Product | null
 }
 
-/** Equal multi-concern scoring for daily Chamomile vs Purifying gel; TripleGlow stays weekly-only. */
+/** Equal multi-concern scoring for daily Chamomile vs Daily Refining Gel; TripleGlow stays weekly-only. */
 export function pickCleanser(answers: ProtocolAnswers): CleanserPick {
   const points = Object.fromEntries(CLEANSER_ORDER.map(k => [k, 0])) as Record<CleanserKey, number>
 
@@ -402,7 +422,13 @@ export function pickCleanser(answers: ProtocolAnswers): CleanserPick {
   }
 
   let winner: CleanserKey =
-    points.gel > points.chamomile ? 'gel' : points.chamomile > points.gel ? 'chamomile' : 'chamomile'
+    points.gel > points.chamomile
+      ? 'gel'
+      : points.chamomile > points.gel
+        ? 'chamomile'
+        : answers.skinType === 'Oily'
+          ? 'gel'
+          : 'chamomile'
 
   // PDF team rule: dry or sensitive skin stays on Chamomile daily.
   if (answers.skinType === 'Dry' || isReactive(answers)) winner = 'chamomile'
@@ -416,7 +442,6 @@ export function pickCleanser(answers: ProtocolAnswers): CleanserPick {
 
 function pickMoisturizer(answers: ProtocolAnswers): Product {
   if (answers.skinType === 'Dry' || answers.concerns.includes('Dryness')) return byId(IDS.rich)
-  if (answers.reactivity === 'often' && answers.skinType !== 'Oily') return byId(IDS.rich)
   return byId(IDS.cloud)
 }
 
@@ -481,6 +506,8 @@ export function buildProtocol(answers: ProtocolAnswers): ProtocolRecommendation 
   const runnerUp = scores.find(s => s.key !== shownKey && s.points > 0)
   const weekly = pickWeekly(answers)
   const products = displayOrder(picked)
+  const withWeekly = weekly ? [...products, weekly] : products
+  const bonus = pickBonus(answers, withWeekly)
 
   return {
     products,
@@ -488,7 +515,8 @@ export function buildProtocol(answers: ProtocolAnswers): ProtocolRecommendation 
     serum,
     alternative: runnerUp ? serumProduct(runnerUp.key, answers) : null,
     cleanserAlternative: cleanserPick.alternative,
-    bonus: pickBonus(answers, weekly ? [...products, weekly] : products),
+    oilAlternative: pickOilAlternative(answers, bonus ? [...withWeekly, bonus] : withWeekly),
+    bonus,
     tonerSwap,
     tonerOmitted: often,
   }

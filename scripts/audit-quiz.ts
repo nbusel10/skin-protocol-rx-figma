@@ -5,6 +5,7 @@ import {
   protocolSize,
   isReactive,
   pickCleanser,
+  oilScore,
   splitRoutine,
   routineEntries,
   scoreSerums,
@@ -46,7 +47,6 @@ const CORE = {
   gel: 'clarifying-gel-cleanser',
   tripleglow: 'tripleglow-exfoliating-cleanser',
   toner: 'rosewater-niacinamide-toner',
-  c5: 'brighten-glow-c-5',
   c20: 'brighten-glow-c-20',
   ha: 'hyaluronic-acid-serum',
   matrix: 'matrix-serum',
@@ -59,7 +59,7 @@ const CORE = {
   oil: 'the-holy-grail',
 }
 
-const SERUMS = new Set([CORE.c5, CORE.c20, CORE.matrix, CORE.peptide, CORE.elixir, CORE.bakuchiol, CORE.ha])
+const SERUMS = new Set([CORE.c20, CORE.matrix, CORE.peptide, CORE.elixir, CORE.bakuchiol, CORE.ha])
 const CLEANSERS = new Set([CORE.chamomile, CORE.gel])
 const MOISTURIZERS = new Set([CORE.cloud, CORE.rich])
 
@@ -150,15 +150,11 @@ for (const skinType of QUIZ_SKIN_TYPES) {
             if (offer && result.alternative.id === offer.id) failures.push(`${label}: alternative equals the offer`)
           }
 
-          // Vitamin C strength
-          const expectedC = has('Acne') || reactive ? CORE.c5 : CORE.c20
-          if (recommendedVitaminCId(answers) !== expectedC) failures.push(`${label}: wrong recommended vitamin C`)
+          // Vitamin C is 20% only
+          if (recommendedVitaminCId(answers) !== CORE.c20) failures.push(`${label}: wrong recommended vitamin C`)
           for (const p of [result.serum, result.alternative, ...result.products]) {
-            if (p && (p.id === CORE.c5 || p.id === CORE.c20) && p.id !== expectedC) {
-              failures.push(`${label}: ${p.id} recommended, expected ${expectedC}`)
-            }
+            if (p && p.id === 'brighten-glow-c-5') failures.push(`${label}: legacy 5% vitamin C should not be recommended`)
           }
-          if (reactive && daily.includes(CORE.c20)) failures.push(`${label}: 20% C on reactive skin`)
 
           // Cleanser and moisturizer (cleanser guide: equal concern scoring; dry/reactive → Chamomile)
           const cleanserPick = pickCleanser(answers)
@@ -181,15 +177,21 @@ for (const skinType of QUIZ_SKIN_TYPES) {
           if ((skinType === 'Dry' || reactive) && has('Acne') && result.cleanserAlternative?.id !== CORE.gel) {
             failures.push(`${label}: expected gel cleanser as Also consider`)
           }
-          const expectedMoisturizer =
-            skinType === 'Dry' || has('Dryness') || (often && skinType !== 'Oily') ? CORE.rich : CORE.cloud
+          const expectedMoisturizer = skinType === 'Dry' || has('Dryness') ? CORE.rich : CORE.cloud
           if (!daily.includes(expectedMoisturizer)) failures.push(`${label}: moisturizer ${expectedMoisturizer} missing`)
 
           // Eye cream, oil, weekly
           const complete = stepsPreference === 'complete'
           if (complete !== daily.includes(CORE.eye)) failures.push(`${label}: eye cream should be ${complete ? 'in' : 'out'}`)
-          const expectsOil = complete && !has('Acne') && !has('Oily Skin')
+          const expectsOil = complete && oilScore(answers) > 0
           if (expectsOil !== daily.includes(CORE.oil)) failures.push(`${label}: oil should be ${expectsOil ? 'in' : 'out'}`)
+          const expectsOilAlso = !has('Acne') && !has('Oily Skin') && !daily.includes(CORE.oil) && result.bonus?.id !== CORE.oil
+          if (Boolean(result.oilAlternative) !== expectsOilAlso) {
+            failures.push(`${label}: oil Also consider should be ${expectsOilAlso ? 'in' : 'out'}`)
+          }
+          if (result.oilAlternative && daily.includes(result.oilAlternative.id)) {
+            failures.push(`${label}: oil alternative already in routine`)
+          }
           if (daily.includes(CORE.tripleglow)) failures.push(`${label}: TripleGlow in daily routine`)
           const weeklyConcern =
             has('Fine Lines & Firmness') ||

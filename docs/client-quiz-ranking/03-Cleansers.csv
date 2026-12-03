@@ -1,14 +1,14 @@
 Concern / rule,Daily cleanser (1st),Current rank / rule,Client rank or choice,Also consider,Client Also consider,Weekly / occasional,Client weekly note,Comments
-Acne,Clarifying Gel Cleanser (Purifying),1,,Chamomile Cream Cleanser,,"TripleGlow 1–3× weekly as tolerated",,
-Oily Skin,Clarifying Gel Cleanser,1,,,,"TripleGlow occasional; Chamomile if also dry/sensitive",,
-Large Pores,Clarifying Gel Cleanser,1,,,,"TripleGlow occasional",,
-Dryness,Chamomile Cream Cleanser,1,,Clarifying Gel Cleanser,,"TripleGlow lowest / not from Dryness alone",,
+Acne,Daily Refining Gel Cleanser,1,,Chamomile Cream Cleanser,,"TripleGlow 1–3× weekly as tolerated",,
+Oily Skin,Daily Refining Gel Cleanser,1,,,,"TripleGlow occasional; Chamomile if also dry/sensitive",,
+Large Pores,Daily Refining Gel Cleanser,1,,,,"TripleGlow occasional",,
+Dryness,Chamomile Cream Cleanser,1,,Daily Refining Gel Cleanser,,"TripleGlow lowest / not from Dryness alone",,
 Dullness,"By skin type: Gel if Normal/Oily/Combination; Chamomile if Dry",skin-type daily,,,"","TripleGlow occasional (primary polish)",,"Daily cleanser is the skin-type second choice; TripleGlow is never daily"
 Dark Spots & Uneven Skin Tone,"By skin type: Gel if Normal/Oily/Combination; Chamomile if Dry",skin-type daily,,,"","TripleGlow occasional",,"Same as Dullness"
 Fine Lines & Firmness,Chamomile Cream Cleanser,1,,,,"TripleGlow occasional",,
 Aging,Chamomile Cream Cleanser,1,,,,"TripleGlow occasional",,
 Dry skin type (any concerns),Chamomile Cream Cleanser,override wins daily,,Gel if it scored,,"No TripleGlow if Dry",,"Team rule: Chamomile when dry"
 Reactive skin (Sometimes or Often),Chamomile Cream Cleanser,override wins daily,,Gel if it scored,,"No TripleGlow if reactive",,"Team rule: Chamomile when sensitive"
-No concerns + Oily skin type,Clarifying Gel Cleanser,fallback,,,,,
+No concerns + Oily skin type,Daily Refining Gel Cleanser,fallback,,,,,
 No concerns + other skin types,Chamomile Cream Cleanser,fallback,,,,,
-Catalog note,Clarifying Gel Cleanser = Purifying / Clarifying Gel in guides,n/a,,,,,,"Product id clarifying-gel-cleanser — rename in catalog is out of scope unless you ask"
+Catalog note,Daily Refining Gel Cleanser (was Clarifying / Refining / Purifying Gel),n/a,,,,,,"Product id clarifying-gel-cleanser — Shopify handle unchanged unless you ask"

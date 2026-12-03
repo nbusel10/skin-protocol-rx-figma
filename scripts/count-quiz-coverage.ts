@@ -19,7 +19,6 @@ const IDS = [
   'rosewater-niacinamide-toner',
   'bakuchiol-renewal-serum',
   'amino-acid-serum',
-  'brighten-glow-c-5',
   'brighten-glow-c-20',
   'hyaluronic-acid-serum',
   'matrix-serum',
@@ -70,6 +69,7 @@ for (const steps of STEPS) {
           if (result.weekly) inRoutine[result.weekly.id]++
           if (result.alternative) also[result.alternative.id]++
           if (result.cleanserAlternative) also[result.cleanserAlternative.id]++
+        if (result.oilAlternative) also[result.oilAlternative.id]++
         }
       }
     }
