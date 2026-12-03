@@ -397,6 +397,7 @@ export default function HomePage({
         alignHero
         imageSrc="/designs/working-2/skin-protocol-rx-skincare-routine-cleanser-toner-vitamin-c.jpg"
         imageAlt="Woman applying Skin Protocol RX cream beside Chamomile Cream Cleanser, Niacinamide Rosewater Toner, and Brighten Glow C Serum with 20% Pure Vitamin C"
+        imageClassName="object-contain object-center"
         imageCaption={lighter || quietGeometry ? undefined : 'A ritual with purpose'}
         imageBackdrop={
           lighter ? undefined : quietGeometry ? (

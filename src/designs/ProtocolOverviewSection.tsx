@@ -126,6 +126,8 @@ interface ProtocolOverviewSectionProps {
   imageSlot?: ReactNode
   /** Frosted caption pinned to the cream frame's bottom-left corner. */
   imageCaption?: string
+  /** Overrides object-fit / object-position on the photo (defaults to cover + center top). */
+  imageClassName?: string
   /** Replaces the section background classes. */
   sectionClassName?: string
   /** Replaces the SPF line under the steps. */
@@ -154,6 +156,7 @@ export default function ProtocolOverviewSection({
   buttonClassName,
   imageSlot,
   imageCaption,
+  imageClassName,
   sectionClassName,
   spf,
 }: ProtocolOverviewSectionProps) {
@@ -166,6 +169,7 @@ export default function ProtocolOverviewSection({
     : imageRight
       ? flipImageWell(t.imageWell)
       : t.imageWell
+  const photoFit = imageClassName ?? 'object-cover object-[center_top]'
 
   const image = (
     <div className={imageWellClass}>
@@ -175,8 +179,8 @@ export default function ProtocolOverviewSection({
         alt={imageAlt}
         className={
           imageBackdrop
-            ? 'absolute top-[8%] left-[8%] z-[1] h-[84%] w-[84%] object-cover object-[center_top]'
-            : 'absolute inset-0 h-full w-full object-cover object-[center_top]'
+            ? `absolute top-[8%] left-[8%] z-[1] h-[84%] w-[84%] ${photoFit}`
+            : `absolute inset-0 h-full w-full ${photoFit}`
         }
       />
       {imageCaption ? (
