@@ -233,8 +233,8 @@ export default function HomePage({
           <div className={`relative min-h-[300px] ${lighter ? 'flex flex-col justify-center px-[8%] py-8' : quietGeometry ? 'overflow-hidden bg-[#FFFDFA] min-[681px]:min-h-[clamp(360px,40vw,560px)]' : 'bg-[#FFFDFA]'}`}>
             {lighter ? (
               <OffsetPhoto
-                src="/designs/working/skin-protocol-rx-full-skincare-collection-olive-branch.jpg"
-                alt="Skin Protocol RX full skincare collection on cream stone with olive branches, including cleansers, serums, moisturizers, facial oil, and eye cream"
+                src="/designs/working/skin-protocol-rx-full-skincare-collection-olive-branch-studio.jpg"
+                alt="Skin Protocol RX full skincare collection on cream stone with olive branches, including cleansers, toners, serums, moisturizers, facial oil, and eye cream"
                 caption="Science guided by nature."
                 imgClassName="h-[clamp(280px,32vw,460px)] object-center"
               />
@@ -242,8 +242,8 @@ export default function HomePage({
               <>
                 <QuietGeometryFrame variant="hero">
                   <img
-                    src="/designs/working/skin-protocol-rx-full-skincare-collection-olive-branch.jpg"
-                    alt="Skin Protocol RX full skincare collection on cream stone with olive branches, including cleansers, serums, moisturizers, facial oil, and eye cream"
+                    src="/designs/working/skin-protocol-rx-full-skincare-collection-olive-branch-studio.jpg"
+                    alt="Skin Protocol RX full skincare collection on cream stone with olive branches, including cleansers, toners, serums, moisturizers, facial oil, and eye cream"
                     className="h-full w-full object-cover object-center"
                   />
                 </QuietGeometryFrame>
@@ -259,8 +259,8 @@ export default function HomePage({
                 <div className="relative z-[1] mx-[8%] my-[8%]">
                   <OffsetFrame />
                   <img
-                    src="/designs/working/skin-protocol-rx-full-skincare-collection-olive-branch.jpg"
-                    alt="Skin Protocol RX full skincare collection on cream stone with olive branches, including cleansers, serums, moisturizers, facial oil, and eye cream"
+                    src="/designs/working/skin-protocol-rx-full-skincare-collection-olive-branch-studio.jpg"
+                    alt="Skin Protocol RX full skincare collection on cream stone with olive branches, including cleansers, toners, serums, moisturizers, facial oil, and eye cream"
                     className="relative z-[1] h-auto w-full"
                   />
                 </div>
@@ -473,7 +473,7 @@ export default function HomePage({
                 />
               </QuietGeometryFrame>
             ) : (
-              <div className="relative aspect-[3/2] w-[90%] overflow-hidden bg-gradient-to-br from-[#FFFDFA] via-[#F7F2EB] to-[#F0E9E0]">
+              <div className="relative aspect-square w-[90%] overflow-hidden bg-gradient-to-br from-[#FFFDFA] via-[#F7F2EB] to-[#F0E9E0]">
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#FFFDFA] via-[#F7F2EB] to-[#F0E9E0]" />
                 <div className="pointer-events-none absolute top-[12%] left-[8%] h-[42%] w-[28%] rounded-full bg-[#F3EDE5]/40 blur-2xl" />
                 <SunbeamMatGlow />
@@ -481,9 +481,9 @@ export default function HomePage({
                   <OffsetFrame />
                   <div className="relative z-[1] h-full overflow-hidden">
                     <img
-                      src="/our-story-foundation-lab.jpg"
-                      alt="Linda D. Amend, Susanna Amend, and Christina Corbin formulating together at the lab bench"
-                      className="h-full w-full object-cover object-[center_32%]"
+                      src="/designs/working/skin-protocol-rx-rich-barrier-cream-three-perspectives.jpg"
+                      alt="Three hands holding Skin Protocol RX Rich Barrier Cream, representing the chemist, nurse practitioner, and esthetician behind the formulas"
+                      className="h-full w-full object-cover object-center"
                     />
                   </div>
                 </div>
