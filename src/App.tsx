@@ -730,6 +730,17 @@ export default function App() {
   const stickyRef = useRef<Place>(
     isPortable(initial.design, initial.preview) ? placeFromRoute(initial) : BLANK_PLACE,
   )
+  // Each working site remembers its own page + scroll so tab switches restore in place.
+  const workingPlacesRef = useRef<Record<WorkingDesign, Place>>({
+    working:
+      initial.design === 'working' && isPortable(initial.design, initial.preview)
+        ? placeFromRoute(initial)
+        : { ...BLANK_PLACE },
+    'working-2':
+      initial.design === 'working-2' && isPortable(initial.design, initial.preview)
+        ? placeFromRoute(initial)
+        : { ...BLANK_PLACE },
+  })
   // Quiz answers live in the protocol page. Keep that page mounted after the first visit
   // so opening a product and coming back returns to the same results.
   const [protocolSeen, setProtocolSeen] = useState(initial.page === 'protocol')
@@ -818,7 +829,36 @@ export default function App() {
     return stickyRef.current
   }, [page, productId, shopStep, storyHash, preview, design, designPage])
 
+  const snapshotWorkingPlace = useCallback((): Place => ({
+    page,
+    productId,
+    shopStep,
+    hash: storyHash,
+    preview,
+    designPage,
+    scrollY: typeof window === 'undefined' ? 0 : window.scrollY,
+  }), [page, productId, shopStep, storyHash, preview, designPage])
+
   const openGalleryTarget = useCallback((target: GalleryTarget, carry = true) => {
+    if (isWorkingDesign(design) && isPortable(design, preview)) {
+      workingPlacesRef.current[design] = snapshotWorkingPlace()
+    }
+
+    if (target === 'working' || target === 'working-2') {
+      const remembered = carry ? workingPlacesRef.current[target] : { ...BLANK_PLACE }
+      if (!carry) workingPlacesRef.current[target] = { ...BLANK_PLACE }
+      const next = projectWorking(remembered, target)
+      if (urlsMatch(next)) return
+      applyRoute(next, 'push')
+      if (carry) {
+        scrollPlan.current = 'keep'
+        pendingScroll.current = remembered.scrollY
+      } else {
+        scrollToTop()
+      }
+      return
+    }
+
     const place = carry ? carriedPlace() : BLANK_PLACE
     if (carry) stickyRef.current = place
     const next = projectGallery(target, place)
@@ -837,13 +877,21 @@ export default function App() {
       scrollPlan.current = 'keep'
       pendingScroll.current = place.scrollY
     }
-  }, [applyRoute, carriedPlace])
+  }, [applyRoute, carriedPlace, design, preview, snapshotWorkingPlace])
 
   const galleryHref = useCallback((target: GalleryTarget) => {
+    if (target === 'working' || target === 'working-2') {
+      const place =
+        design === target && isPortable(design, preview)
+          ? snapshotWorkingPlace()
+          : workingPlacesRef.current[target]
+      const next = projectWorking(place, target)
+      return toUrl(next.page, next.productId, next.shopStep, next.hash, next.preview, next.version, next.design, next.designPage)
+    }
     const next = projectGallery(target, carriedPlace())
     if (next === 'leave') return `${normalizeBase()}/designs/the-protocol.html`
     return toUrl(next.page, next.productId, next.shopStep, next.hash, next.preview, next.version, next.design, next.designPage)
-  }, [carriedPlace])
+  }, [carriedPlace, design, preview, snapshotWorkingPlace])
 
   const openWorkingHome = useCallback(() => {
     const site: WorkingDesign = design === 'working-2' ? 'working-2' : 'working'
@@ -928,7 +976,7 @@ export default function App() {
     if (tabShadow.current && current !== placeSignature(stickyRef.current)) return
     const remember = () => {
       if (suppressPlaceScroll) return
-      stickyRef.current = {
+      const place: Place = {
         page,
         productId,
         shopStep,
@@ -937,6 +985,8 @@ export default function App() {
         designPage,
         scrollY: window.scrollY,
       }
+      stickyRef.current = place
+      if (isWorkingDesign(design)) workingPlacesRef.current[design] = place
     }
     remember()
     window.addEventListener('scroll', remember, { passive: true })
@@ -1068,9 +1118,7 @@ export default function App() {
               ? 'working-2'
               : preview === 'quiz-coverage'
                 ? 'quiz-coverage'
-                : preview === 'protocol-refine'
-                  ? 'protocol-refine'
-                  : 'working'
+                : 'working'
           }
           onOpen={openGalleryTarget}
           hrefFor={galleryHref}

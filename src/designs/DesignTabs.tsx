@@ -3,17 +3,7 @@ import type { GalleryTarget } from './shared'
 const CHOICES: { id: GalleryTarget; label: string; href: string }[] = [
   { id: 'working', label: 'Working', href: '/designs/working' },
   { id: 'working-2', label: 'Working 2', href: '/designs/working-2' },
-  { id: 'protocol-refine', label: 'Protocol refine', href: '/designs/working/protocol-refine' },
-  { id: 'lighter', label: 'Lighter', href: '/designs/lighter' },
   { id: 'quiz-coverage', label: 'Quiz coverage', href: '/designs/working/quiz-coverage' },
-  { id: 'original', label: 'Original', href: '/original' },
-  { id: 'rose', label: 'Rose', href: '/' },
-  { id: 'protocol', label: 'The Protocol', href: '/designs/the-protocol.html' },
-  { id: 'clear', label: 'Editorial', href: '/designs/clear' },
-  { id: 'ritual', label: 'Personalized Skin Ritual', href: '/designs/ritual' },
-  { id: 'grove', label: 'Botanical Laboratory', href: '/designs/grove' },
-  { id: 'boutique', label: 'Modern Skincare Boutique', href: '/designs/boutique' },
-  { id: 'luxe', label: 'Luxury Editorial', href: '/designs/luxe' },
 ]
 
 interface DesignTabsProps {
