@@ -1,3 +1,5 @@
+import { Fragment } from 'react'
+
 /** Client-facing quiz coverage: how often each product is recommended by routine-size choice. */
 
 /** 4 skin × 256 concerns × 4 reactivity × 63 non-empty Q5 multi-select combos. */
@@ -22,9 +24,9 @@ const PRODUCTS = [
 
 /** Times each product is in the recommended routine. */
 const IN_ROUTINE = {
-  three: [175518, 82530, 193536, 0, 0, 0, 32004, 32508, 0, 0, 161280, 96768, 0, 0],
-  four: [175518, 82530, 193536, 50072, 80804, 60197, 30926, 26655, 9394, 0, 161280, 96768, 0, 0],
-  six: [175518, 82530, 193536, 50072, 80804, 60197, 30926, 26655, 9394, 258048, 161280, 96768, 64512, 96012],
+  three: [175518, 82530, 193536, 0, 0, 0, 0, 33328, 31184, 0, 161280, 96768, 0, 0],
+  four: [175518, 82530, 193536, 50930, 82042, 60786, 12236, 26748, 25306, 0, 161280, 96768, 0, 0],
+  six: [175518, 82530, 193536, 50930, 82042, 60786, 12236, 26748, 25306, 258048, 161280, 96768, 64512, 96012],
 } as const
 
 /**
@@ -32,10 +34,20 @@ const IN_ROUTINE = {
  * Index order matches PRODUCTS. Toner, creams, eye cream, and TripleGlow stay 0.
  */
 const ALSO_CONSIDER = {
-  three: [76734, 174006, 0, 64167, 63363, 57877, 27241, 25535, 19847, 0, 0, 0, 64512, 0],
-  four: [76734, 174006, 0, 65125, 52574, 52023, 34731, 32939, 20638, 0, 0, 0, 64512, 0],
-  six: [76734, 174006, 0, 65125, 52574, 52023, 34731, 32939, 20638, 0, 0, 0, 0, 0],
+  three: [76734, 174006, 0, 64411, 62269, 57418, 22158, 24978, 26796, 0, 0, 0, 64512, 0],
+  four: [76734, 174006, 0, 65622, 51075, 51424, 22893, 32482, 34534, 0, 0, 0, 64512, 0],
+  six: [76734, 174006, 0, 65622, 51075, 51424, 22893, 32482, 34534, 0, 0, 0, 0, 0],
 } as const
+
+const STEPS = [
+  { mark: '01', name: 'Cleanse', indices: [0, 1] },
+  { mark: '02', name: 'Tone', indices: [2] },
+  { mark: '03', name: 'Treat', indices: [3, 4, 5, 6, 7, 8] },
+  { mark: '04', name: 'Eye Care', indices: [9] },
+  { mark: '05', name: 'Moisturize', indices: [10, 11] },
+  { mark: '06', name: 'Nourish', indices: [12] },
+  { mark: 'W', name: 'Weekly', indices: [13] },
+] as const
 
 const GROUPS = [
   {
@@ -69,6 +81,53 @@ function pctLabel(count: number): string {
   return value === 0 ? '0%' : `${value}%`
 }
 
+function ProductBars({ index }: { index: number }) {
+  const name = PRODUCTS[index]
+  return (
+    <div>
+      <p className="mb-2 text-[13px] font-medium text-[#252520]">{name}</p>
+      <div className="space-y-1.5">
+        {GROUPS.map(g => {
+          const inCount = IN_ROUTINE[g.sizeKey][index]
+          const alsoCount = ALSO_CONSIDER[g.sizeKey][index]
+          const inWidth = pct(inCount)
+          const alsoWidth = pct(alsoCount)
+          return (
+            <div key={g.sizeKey} className="space-y-1">
+              <div className="grid grid-cols-[7.5rem_1fr_3.25rem] items-center gap-3">
+                <span className="text-[11px] tracking-wide text-[#6D6A63]">{g.sizeLabel}</span>
+                <div className="h-3 bg-[#EDE8E0]">
+                  <div
+                    className="h-full"
+                    style={{
+                      width: `${Math.max(inWidth, inWidth > 0 ? 0.4 : 0)}%`,
+                      backgroundColor: g.sizeColor,
+                    }}
+                  />
+                </div>
+                <span className="text-right text-[12px] tabular-nums text-[#45403F]">{pctLabel(inCount)}</span>
+              </div>
+              <div className="grid grid-cols-[7.5rem_1fr_3.25rem] items-center gap-3">
+                <span className="text-[11px] tracking-wide text-[#6D6A63]">{g.alsoLabel}</span>
+                <div className="h-3 bg-[#EDE8E0]">
+                  <div
+                    className="h-full"
+                    style={{
+                      width: `${Math.max(alsoWidth, alsoWidth > 0 ? 0.4 : 0)}%`,
+                      backgroundColor: ALSO_COLOR,
+                    }}
+                  />
+                </div>
+                <span className="text-right text-[12px] tabular-nums text-[#45403F]">{pctLabel(alsoCount)}</span>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 export default function QuizCoveragePreview() {
   return (
     <div className="min-h-screen bg-[#F7F4EF] text-[#252520]">
@@ -94,7 +153,7 @@ export default function QuizCoveragePreview() {
           For each routine-size choice in the quiz (3 products, 4 products, or full up to 6), every other answer
           combination was run — 258,048 per choice, including every non-empty multi-select combo for question 5.
           Bars show how many of those answers include each product in the routine, or as an “Also consider”
-          alternative serum or daily cleanser.
+          alternative serum or daily cleanser. Products are grouped by protocol step.
         </p>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -122,7 +181,7 @@ export default function QuizCoveragePreview() {
         <section>
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="font-serif text-2xl tracking-[-0.02em]">Share of combinations by product</h2>
+              <h2 className="font-serif text-2xl tracking-[-0.02em]">Share of combinations by protocol step</h2>
               <p className="mt-1 text-[13px] text-[#6D6A63]">
                 % of the 258,048 answer combinations for that routine choice.
               </p>
@@ -141,47 +200,17 @@ export default function QuizCoveragePreview() {
             </div>
           </div>
 
-          <div className="space-y-5 border border-[#D6CEC3] bg-[#FFFDFA] p-5 md:p-6">
-            {PRODUCTS.map((name, i) => (
-              <div key={name}>
-                <p className="mb-2 text-[13px] font-medium text-[#252520]">{name}</p>
-                <div className="space-y-1.5">
-                  {GROUPS.map(g => {
-                    const inCount = IN_ROUTINE[g.sizeKey][i]
-                    const alsoCount = ALSO_CONSIDER[g.sizeKey][i]
-                    const inWidth = pct(inCount)
-                    const alsoWidth = pct(alsoCount)
-                    return (
-                      <div key={g.sizeKey} className="space-y-1">
-                        <div className="grid grid-cols-[7.5rem_1fr_3.25rem] items-center gap-3">
-                          <span className="text-[11px] tracking-wide text-[#6D6A63]">{g.sizeLabel}</span>
-                          <div className="h-3 bg-[#EDE8E0]">
-                            <div
-                              className="h-full"
-                              style={{
-                                width: `${Math.max(inWidth, inWidth > 0 ? 0.4 : 0)}%`,
-                                backgroundColor: g.sizeColor,
-                              }}
-                            />
-                          </div>
-                          <span className="text-right text-[12px] tabular-nums text-[#45403F]">{pctLabel(inCount)}</span>
-                        </div>
-                        <div className="grid grid-cols-[7.5rem_1fr_3.25rem] items-center gap-3">
-                          <span className="text-[11px] tracking-wide text-[#6D6A63]">{g.alsoLabel}</span>
-                          <div className="h-3 bg-[#EDE8E0]">
-                            <div
-                              className="h-full"
-                              style={{
-                                width: `${Math.max(alsoWidth, alsoWidth > 0 ? 0.4 : 0)}%`,
-                                backgroundColor: ALSO_COLOR,
-                              }}
-                            />
-                          </div>
-                          <span className="text-right text-[12px] tabular-nums text-[#45403F]">{pctLabel(alsoCount)}</span>
-                        </div>
-                      </div>
-                    )
-                  })}
+          <div className="space-y-6">
+            {STEPS.map(step => (
+              <div key={step.name} className="border border-[#D6CEC3] bg-[#FFFDFA]">
+                <div className="flex items-baseline gap-3 border-b border-[#E8E2D8] bg-[#EDE8E0] px-5 py-3 md:px-6">
+                  <span className="font-serif text-sm text-[#ab8584]">{step.mark}</span>
+                  <h3 className="font-serif text-xl tracking-[-0.02em]">{step.name}</h3>
+                </div>
+                <div className="space-y-5 p-5 md:p-6">
+                  {step.indices.map(index => (
+                    <ProductBars key={PRODUCTS[index]} index={index} />
+                  ))}
                 </div>
               </div>
             ))}
@@ -215,16 +244,28 @@ export default function QuizCoveragePreview() {
                 </tr>
               </thead>
               <tbody>
-                {PRODUCTS.map((name, i) => (
-                  <tr key={name} className="border-b border-[#E8E2D8] last:border-0">
-                    <td className="px-4 py-2.5 font-medium">{name}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{IN_ROUTINE.three[i].toLocaleString()}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{ALSO_CONSIDER.three[i].toLocaleString()}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{IN_ROUTINE.four[i].toLocaleString()}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{ALSO_CONSIDER.four[i].toLocaleString()}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{IN_ROUTINE.six[i].toLocaleString()}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{ALSO_CONSIDER.six[i].toLocaleString()}</td>
-                  </tr>
+                {STEPS.map(step => (
+                  <Fragment key={step.name}>
+                    <tr className="border-b border-[#E8E2D8] bg-[#F7F4EF]">
+                      <td colSpan={7} className="px-4 py-2 text-[11px] font-semibold tracking-[0.12em] text-[#ab8584] uppercase">
+                        {step.mark} · {step.name}
+                      </td>
+                    </tr>
+                    {step.indices.map(index => {
+                      const name = PRODUCTS[index]
+                      return (
+                        <tr key={name} className="border-b border-[#E8E2D8] last:border-0">
+                          <td className="px-4 py-2.5 font-medium">{name}</td>
+                          <td className="px-4 py-2.5 text-right tabular-nums">{IN_ROUTINE.three[index].toLocaleString()}</td>
+                          <td className="px-4 py-2.5 text-right tabular-nums">{ALSO_CONSIDER.three[index].toLocaleString()}</td>
+                          <td className="px-4 py-2.5 text-right tabular-nums">{IN_ROUTINE.four[index].toLocaleString()}</td>
+                          <td className="px-4 py-2.5 text-right tabular-nums">{ALSO_CONSIDER.four[index].toLocaleString()}</td>
+                          <td className="px-4 py-2.5 text-right tabular-nums">{IN_ROUTINE.six[index].toLocaleString()}</td>
+                          <td className="px-4 py-2.5 text-right tabular-nums">{ALSO_CONSIDER.six[index].toLocaleString()}</td>
+                        </tr>
+                      )
+                    })}
+                  </Fragment>
                 ))}
               </tbody>
             </table>

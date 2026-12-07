@@ -59,10 +59,10 @@ export const FUN_QUESTIONS: FunQuestion[] = [
     id: 'upgrade',
     title: 'If your skin could ask for one little upgrade, what would it choose?',
     options: [
-      { value: 'upgrade-glow', label: 'A little more glow', serum: 'elixir' },
+      { value: 'upgrade-glow', label: 'A little more glow', serum: 'ha' },
       { value: 'upgrade-smooth', label: 'Softer-looking fine lines and wrinkles', serum: 'peptide' },
       { value: 'upgrade-firm', label: 'A firmer, more lifted look', serum: 'peptide' },
-      { value: 'upgrade-hydration', label: 'Extra hydration', serum: 'ha' },
+      { value: 'upgrade-hydration', label: 'Extra hydration', serum: 'elixir' },
       { value: 'upgrade-calm', label: 'A calmer complexion', serum: 'matrix' },
       { value: 'upgrade-pores', label: 'Clearer-looking pores', serum: 'bakuchiol' },
     ],
@@ -71,8 +71,8 @@ export const FUN_QUESTIONS: FunQuestion[] = [
     id: 'mood',
     title: 'If your skin had a mood today, what would it be?',
     options: [
-      { value: 'mood-glowing', label: 'Glowing', serum: 'elixir' },
-      { value: 'mood-thirsty', label: 'Thirsty', serum: 'ha' },
+      { value: 'mood-glowing', label: 'Glowing', serum: 'ha' },
+      { value: 'mood-thirsty', label: 'Thirsty', serum: 'elixir' },
       { value: 'mood-stressed', label: 'A little stressed', serum: 'matrix' },
       { value: 'mood-balanced', label: 'Feeling balanced', serum: 'peptide' },
       { value: 'mood-reset', label: 'Ready for a reset', serum: 'bakuchiol', bonus: 'tripleglow' },
@@ -93,7 +93,7 @@ export const FUN_QUESTIONS: FunQuestion[] = [
     options: [
       { value: 'extra-mask', label: 'A soothing mask', serum: 'matrix' },
       { value: 'extra-massage', label: 'A face massage', bonus: 'oil' },
-      { value: 'extra-hydration', label: 'An extra layer of hydration', serum: 'ha' },
+      { value: 'extra-hydration', label: 'An extra layer of hydration', serum: 'elixir' },
       { value: 'extra-glow', label: 'A little glow boost', serum: 'c' },
     ],
   },
@@ -194,14 +194,14 @@ const IDS = {
 
 /** Client serum guide: per concern, serums in priority order. */
 export const SERUM_RANKINGS: Record<QuizConcern, SerumKey[]> = {
-  'Fine Lines & Firmness': ['peptide', 'elixir', 'bakuchiol', 'ha'],
+  'Fine Lines & Firmness': ['peptide', 'ha', 'bakuchiol', 'elixir'],
   Aging: ['peptide', 'c', 'bakuchiol', 'matrix'],
   'Dark Spots & Uneven Skin Tone': ['c', 'matrix', 'bakuchiol'],
-  Dullness: ['elixir', 'c', 'bakuchiol'],
-  'Large Pores': ['bakuchiol', 'peptide', 'c', 'ha', 'matrix'],
-  Dryness: ['ha', 'elixir', 'peptide', 'matrix'],
-  Acne: ['c', 'ha', 'bakuchiol', 'peptide'],
-  'Oily Skin': ['matrix', 'bakuchiol', 'ha'],
+  Dullness: ['ha', 'c', 'bakuchiol'],
+  'Large Pores': ['bakuchiol', 'peptide', 'c', 'elixir', 'matrix'],
+  Dryness: ['elixir', 'ha', 'peptide', 'matrix'],
+  Acne: ['c', 'elixir', 'bakuchiol', 'peptide'],
+  'Oily Skin': ['matrix', 'bakuchiol', 'elixir'],
 }
 
 export type CleanserKey = 'chamomile' | 'gel'
@@ -229,11 +229,11 @@ const SKIN_TYPE_DAILY_CONCERNS: QuizConcern[] = ['Dullness', 'Dark Spots & Uneve
 /** #1 outweighs stacked #2s so dedicated concern winners beat generalists. */
 const RANK_POINTS = [5, 2, 2, 1, 1]
 const SKIN_TYPE_NUDGES: Partial<Record<QuizSkinType, Partial<Record<SerumKey, number>>>> = {
-  Dry: { ha: 3, elixir: 1 },
+  Dry: { elixir: 2, ha: 2 },
   Oily: { matrix: 3 },
 }
 const REACTIVITY_NUDGES: Partial<Record<Reactivity, Partial<Record<SerumKey, number>>>> = {
-  often: { matrix: 3, ha: 2 },
+  often: { matrix: 3, elixir: 2 },
 }
 const FUN_NUDGE = 1
 /** Extra points for each serum that is #1 for at least one selected concern. */
@@ -241,7 +241,7 @@ const OWN_CONCERN_BOOST = 2
 const NO_CONCERN_FALLBACK: SerumKey = 'peptide'
 const NO_CONCERN_POINTS = 1
 /** Final tie-break when points and first-place rankings are equal. */
-const SERUM_ORDER: SerumKey[] = ['peptide', 'c', 'bakuchiol', 'ha', 'elixir', 'matrix']
+const SERUM_ORDER: SerumKey[] = ['peptide', 'c', 'bakuchiol', 'elixir', 'ha', 'matrix']
 /** Concerns that strengthen Holy Grail on a Full routine (Acne / Oily Skin still block). */
 const OIL_SCORE_CONCERNS: QuizConcern[] = [
   'Dryness',
@@ -492,7 +492,7 @@ export function buildProtocol(answers: ProtocolAnswers): ProtocolRecommendation 
   if (!often) picked.push(byId(IDS.toner))
   if (answers.stepsPreference === 'minimal') {
     if (often) {
-      shownKey = scores.find(s => s.key === 'ha' || s.key === 'matrix')!.key
+      shownKey = scores.find(s => s.key === 'elixir' || s.key === 'matrix')!.key
       tonerSwap = serumProduct(shownKey, answers)
       picked.push(tonerSwap)
     }

@@ -125,7 +125,7 @@ for (const skinType of QUIZ_SKIN_TYPES) {
           }
           if (often !== result.tonerOmitted) failures.push(`${label}: tonerOmitted flag is wrong`)
           if (often && stepsPreference === 'minimal') {
-            if (!result.tonerSwap || ![CORE.ha, CORE.matrix].includes(result.tonerSwap.id)) {
+            if (!result.tonerSwap || ![CORE.elixir, CORE.matrix].includes(result.tonerSwap.id)) {
               failures.push(`${label}: toner not swapped for a calming serum`)
             }
           } else if (result.tonerSwap) {
