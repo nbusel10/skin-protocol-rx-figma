@@ -451,6 +451,18 @@ function pickWeekly(answers: ProtocolAnswers): Product | null {
   return byId(IDS.tripleglow)
 }
 
+/**
+ * Complementary cleanser for profiles that can exfoliate.
+ * Not scored against the daily cleanser and never replaces it.
+ */
+export function recommendedExfoliatingCleanser(
+  answers: Pick<ProtocolAnswers, 'skinType' | 'concerns' | 'reactivity'>,
+): Product | null {
+  if (tripleGlowExcluded(answers)) return null
+  if (!hasConcern(answers.concerns, WEEKLY_CONCERNS)) return null
+  return byId(IDS.tripleglow)
+}
+
 function bonusForKind(kind: BonusKind, answers: ProtocolAnswers, taken: Product[]): Product | null {
   const free = (id: string) => !taken.some(p => p.id === id)
   const oilOk = !oilExcluded(answers) && free(IDS.oil)

@@ -1,9 +1,10 @@
 import { Fragment, useState, type ReactNode } from 'react'
 import EmailProtocolModal from '../../components/EmailProtocolModal'
-import { getProtocolStepLabel, PROTECT_GUIDANCE, type Product } from '../../data'
+import { getProtocolStepLabel, PRODUCTS, PROTECT_GUIDANCE, type Product } from '../../data'
 import {
   formatFunAnswerLabels,
   isEveningOnlySerum,
+  recommendedExfoliatingCleanser,
   REACTIVITY_OPTIONS,
   routineEntries,
   routinePeriodLabel,
@@ -202,6 +203,53 @@ function SerumOptions({
   )
 }
 
+const TRIPLEGLOW_TAGLINE = 'Exfoliate. Purify. Firm. Glow.'
+const TRIPLEGLOW_NOTE =
+  'Use TripleGlow at least three times a week in place of or in addition to your daily cleanser to gently dissolve dead skin cells, lift away impurities, and reveal a firmer, more radiant complexion.'
+
+function CleanserRecommendations({
+  daily,
+  addition,
+  qty,
+  onAdd,
+  onQty,
+  onRemove,
+  onView,
+}: {
+  daily: Product
+  addition: Product
+  qty: number
+  onAdd: () => void
+  onQty: (qty: number) => void
+  onRemove: () => void
+  onView: () => void
+}) {
+  return (
+    <div className="mt-4">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="border border-[#D6C3C2] px-3 py-3">
+          <p className="text-[10px] font-semibold tracking-[0.14em] uppercase text-[#ab8584]">Recommended for you</p>
+          <p className="mt-1 text-[13px] leading-snug text-[#2B2727]">{daily.name}</p>
+          <p className="mt-1 text-[12px] font-semibold">${daily.price}</p>
+          <p className="mt-1 text-[11px] tracking-wide text-[#2B2727]/60">AM &amp; PM</p>
+        </div>
+        <div className="border border-[#ab8584] bg-[#f3eceb] px-3 py-3">
+          <p className="text-[10px] font-semibold tracking-[0.14em] uppercase text-[#ab8584]">Recommended addition</p>
+          <p className="mt-1 text-[13px] leading-snug text-[#2B2727]">{addition.name}</p>
+          <p className="mt-1 text-[12px] leading-snug text-[#2B2727]/75">{TRIPLEGLOW_TAGLINE}</p>
+          <p className="mt-1 text-[11px] tracking-wide text-[#2B2727]/60">3+ Times Weekly</p>
+          <p className="mt-1 text-[12px] font-semibold">${addition.price}</p>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <AddCartButton qty={qty} onAdd={onAdd} onQty={onQty} onRemove={onRemove} />
+            <QuietLink onClick={onView}>View</QuietLink>
+          </div>
+        </div>
+      </div>
+      <p className="mt-2 text-xs leading-relaxed text-[#2B2727]/60">{TRIPLEGLOW_NOTE}</p>
+    </div>
+  )
+}
+
 export default function ProtocolResults({
   onViewProduct,
   onStartOver,
@@ -215,6 +263,14 @@ export default function ProtocolResults({
   if (!session || !built) return null
 
   const current = session
+  const exfoliating =
+    current.skinType && current.reactivity
+      ? recommendedExfoliatingCleanser({
+          skinType: current.skinType,
+          concerns: current.concerns,
+          reactivity: current.reactivity,
+        })
+      : null
   const step3 = built.products.find(product => product.protocolStep === 3) ?? null
   const runnerUp = built.alternative
   const routinePair = step3 && runnerUp && step3.id !== runnerUp.id ? { recommended: step3, alternative: runnerUp } : null
@@ -317,6 +373,14 @@ export default function ProtocolResults({
 
   const protocolProducts = [...entries.map(entry => entry.product), ...(weekly ? [weekly] : [])]
   const protocolInCart = protocolProducts.every(product => current.addedIds.includes(product.id))
+  const cartHasItems = current.addedIds.length > 0
+  const cartTotal = current.addedIds.reduce((sum, id) => {
+    const product = PRODUCTS.find(item => item.id === id)
+    const qty = current.cartQty?.[id] ?? 1
+    return product ? sum + product.price * qty : sum
+  }, 0)
+  const shownTotal = cartHasItems ? cartTotal : total
+  const shownCount = current.addedIds.length
 
   return (
     <article className="results-ground min-h-screen bg-[#FFFDFA] px-6 py-16 text-[#2B2727] md:px-[max(36px,8vw)] md:py-[75px]">
@@ -363,6 +427,17 @@ export default function ProtocolResults({
               </div>
               {serumOptions && product.protocolStep === 3 && (
                 <SerumOptions options={serumOptions} selectedId={selectedSerumId} onSelect={chooseSerum} cue={current.treatAdded} />
+              )}
+              {exfoliating && product.protocolStep === 1 && (
+                <CleanserRecommendations
+                  daily={product}
+                  addition={exfoliating}
+                  qty={qtyOf(exfoliating.id)}
+                  onAdd={() => addToCart([exfoliating.id])}
+                  onQty={qty => setCartQty(exfoliating.id, qty)}
+                  onRemove={() => removeFromCart(exfoliating.id)}
+                  onView={() => onViewProduct(exfoliating.id)}
+                />
               )}
               {product.protocolStep === 3 && current.treatAdded && (
                 <div className="mt-4 flex justify-end">
@@ -449,7 +524,7 @@ export default function ProtocolResults({
           </li>
         </ul>
 
-        {weekly && (
+        {weekly && weekly.id !== exfoliating?.id && (
           <div className="mt-10">
             <p className="text-[13px] font-semibold tracking-[0.21em] uppercase text-[#ab8584]">Weekly · Polish</p>
             <div className="group mt-4 flex gap-5 border border-[#D6C3C2] bg-[#fffdfa] p-5">
@@ -560,11 +635,11 @@ export default function ProtocolResults({
         <div className="mt-10 bg-[#2B2727] px-6 py-7 text-[#fffdfa] md:px-8 md:py-8">
           <div className="flex items-end justify-between gap-6">
             <div>
-              <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#ab8584]">Protocol total</p>
-              <p className="mt-1 font-serif text-4xl">${total}</p>
+              <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#ab8584]">{cartHasItems ? 'Cart total' : 'Protocol total'}</p>
+              <p className="mt-1 font-serif text-4xl">${shownTotal}</p>
             </div>
             <div className="text-right text-sm text-[#fffdfa]/50">
-              <p>{protocolProducts.length} products</p>
+              <p>{shownCount} {shownCount === 1 ? 'product' : 'products'}</p>
               <p>AM &amp; PM</p>
             </div>
           </div>
@@ -576,6 +651,15 @@ export default function ProtocolResults({
             >
               {protocolInCart ? 'Added ✓' : 'Add Entire Protocol to Cart'}
             </button>
+            {cartHasItems && (
+              <button
+                type="button"
+                onClick={() => {}}
+                className="flex-1 border border-[#fffdfa]/25 py-3.5 text-sm text-[#fffdfa] transition-colors hover:border-[#ab8584] hover:text-[#ab8584]"
+              >
+                Go to cart
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setEmailOpen(true)}
