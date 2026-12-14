@@ -26,6 +26,7 @@ export default defineConfig(({ mode }) => {
       figmaReactRefreshBoundaryFallback(),
       figmaMakeKitPlugin({ storiesGlob: '/src/**/*.stories.{ts,tsx,js,jsx}' }),
       protocolEmailApi(),
+      spaPartnershipApi(),
     ],
     resolve: {
       alias: {
@@ -88,6 +89,55 @@ function protocolEmailApi(): Plugin {
           res.statusCode = 500
           res.setHeader('Content-Type', 'application/json')
           res.end(JSON.stringify({ error: 'Could not send your protocol. Please try again.' }))
+        }
+      })
+    },
+  }
+}
+
+function spaPartnershipApi(): Plugin {
+  return {
+    name: 'spa-partnership-api',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        const pathname = req.url?.split('?')[0]
+        if (pathname !== '/api/spa-partnership') return next()
+
+        if (req.method === 'OPTIONS') {
+          res.statusCode = 204
+          res.end()
+          return
+        }
+
+        if (req.method !== 'POST') {
+          res.statusCode = 405
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify({ error: 'Method not allowed' }))
+          return
+        }
+
+        try {
+          const chunks: Buffer[] = []
+          for await (const chunk of req) chunks.push(Buffer.from(chunk))
+          const { handleSpaPartnershipRequest } = await import('./shopify/protocol-email/spa-handler.js')
+          const request = new Request('http://localhost/api/spa-partnership', {
+            method: 'POST',
+            headers: { 'Content-Type': req.headers['content-type'] || 'application/json' },
+            body: Buffer.concat(chunks),
+          })
+          const response = await handleSpaPartnershipRequest(request, process.env)
+          res.statusCode = response.status
+          response.headers.forEach((value, key) => {
+            if (key.toLowerCase() === 'transfer-encoding') return
+            res.setHeader(key, value)
+          })
+          res.end(Buffer.from(await response.arrayBuffer()))
+        } catch (err) {
+          console.error('[spa-partnership]', err)
+          res.statusCode = 500
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify({ error: 'Could not send your application. Please try again.' }))
         }
       })
     },

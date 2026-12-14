@@ -11,5 +11,6 @@ compatibility_date = "2025-10-01"
 # [vars]
 # SHOPIFY_STORE_DOMAIN = "your-store.myshopify.com"
 # PROTOCOL_EMAIL_FROM = "Skin Protocol Rx <hello@yourdomain.com>"
+# SPA_PARTNERSHIP_TO = "skinprotocolrx@gmail.com"
 # SHOP_URL = "https://skinprotocolrx.com"
 # SHOP_PUBLIC_DOMAIN = "skinprotocolrx.com"

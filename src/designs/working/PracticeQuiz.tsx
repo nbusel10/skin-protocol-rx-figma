@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { submitSpaPartnership } from '../../lib/spaPartnership'
+
+const YES_NO = ['Yes', 'No'] as const
 
 const QUESTIONS = [
   {
@@ -8,10 +11,23 @@ const QUESTIONS = [
     options: ['Day spa', 'Med spa', 'Solo esthetician', 'Dermatology', 'Wellness center', 'Other'],
   },
   {
+    id: 'services',
+    prompt: 'What services does the practice currently offer?',
+    hint: 'Select every service that applies.',
+    multiple: true,
+    options: ['Facials', 'Manicures / pedicures', 'Massages', 'Medical treatments', 'Other'],
+  },
+  {
     id: 'license',
     prompt: 'Which license covers the work?',
     hint: 'A current credential is part of the review.',
-    options: ['Esthetician license', 'Medical license', 'Both', 'In process'],
+    options: ['Esthetician license', 'Medical license', 'Cosmetology license', 'In process'],
+  },
+  {
+    id: 'retail',
+    prompt: 'Are you licensed for retail?',
+    hint: 'Needed if products will be sold from the practice.',
+    options: ['Yes', 'No'],
   },
   {
     id: 'rooms',
@@ -26,22 +42,38 @@ const QUESTIONS = [
     options: ['Opening soon', 'Under 2 years', '2–5 years', 'More than 5'],
   },
   {
-    id: 'uses',
-    prompt: 'Where would clients find these products?',
-    hint: 'Select every place that fits. This is how the products would show up in the practice.',
-    multiple: true,
-    options: ['Sold for care at home', 'Used during treatments', 'Recommended by the staff', 'Not sure yet'],
+    id: 'placement',
+    prompt: 'How will Skin Protocol RX be used?',
+    hint: 'Tell us how the line will show up in the practice.',
+    dual: [
+      { id: 'treatmentUse', prompt: 'Will Skin Protocol RX be used during treatments?' },
+      { id: 'retailDisplay', prompt: 'Will Skin Protocol RX be offered in a retail display?' },
+    ],
   },
   {
     id: 'volume',
-    prompt: 'How much do clients spend on products for home in a month?',
-    hint: 'A rough total is enough. This is what you send home between visits.',
+    prompt: 'What is your estimated monthly retail product volume?',
+    hint: 'A rough total is enough. This helps us understand the scale of the practice.',
     options: ['Just starting', 'Under $1,000', '$1,000–$3,000', 'Over $3,000'],
   },
 ] as const
 
-type ChoiceId = (typeof QUESTIONS)[number]['id']
-type Answers = Record<ChoiceId, string | string[]> & {
+const LICENSE_WITH_NUMBER = ['Esthetician license', 'Medical license', 'Cosmetology license'] as const
+
+type DualField = 'treatmentUse' | 'retailDisplay'
+type Answers = {
+  practice: string
+  services: string[]
+  servicesOther: string
+  license: string
+  licenseNumber: string
+  retail: string
+  retailNumber: string
+  rooms: string
+  years: string
+  treatmentUse: string
+  retailDisplay: string
+  volume: string
   name: string
   business: string
   email: string
@@ -54,10 +86,16 @@ const TOTAL = QUESTIONS.length + 1
 
 const EMPTY: Answers = {
   practice: '',
+  services: [],
+  servicesOther: '',
   license: '',
+  licenseNumber: '',
+  retail: '',
+  retailNumber: '',
   rooms: '',
   years: '',
-  uses: [],
+  treatmentUse: '',
+  retailDisplay: '',
   volume: '',
   name: '',
   business: '',
@@ -76,45 +114,132 @@ function optionClass(selected: boolean) {
   ].join(' ')
 }
 
+function formatServices(services: string[], servicesOther: string) {
+  return services
+    .map(item => (item === 'Other' && servicesOther.trim() ? `Other · ${servicesOther.trim()}` : item))
+    .join(', ')
+}
+
 export default function PracticeQuiz({ frame = 'card' }: { frame?: 'card' | 'rail' | 'plain' }) {
   const [step, setStep] = useState(0)
   const [done, setDone] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState('')
   const [answers, setAnswers] = useState<Answers>(EMPTY)
   const question = QUESTIONS[step]
   const contact = step === QUESTIONS.length
+  const dualQuestion = question && 'dual' in question ? question : null
 
   function choose(option: string) {
-    if (!question) return
-    if ('multiple' in question && question.multiple) {
-      const current = answers[question.id]
-      const list = Array.isArray(current) ? current : []
-      const next = list.includes(option) ? list.filter(item => item !== option) : [...list, option]
-      setAnswers(value => ({ ...value, [question.id]: next }))
+    if (!question || dualQuestion) return
+    if ('multiple' in question && question.multiple && question.id === 'services') {
+      setAnswers(value => {
+        const list = value.services
+        const next = list.includes(option) ? list.filter(item => item !== option) : [...list, option]
+        return {
+          ...value,
+          services: next,
+          servicesOther: next.includes('Other') ? value.servicesOther : '',
+        }
+      })
       return
     }
-    setAnswers(value => ({ ...value, [question.id]: option }))
+    if (question.id === 'license') {
+      const needsNumber = (LICENSE_WITH_NUMBER as readonly string[]).includes(option)
+      setAnswers(value => ({
+        ...value,
+        license: option,
+        licenseNumber: needsNumber ? value.licenseNumber : '',
+      }))
+      return
+    }
+    if (question.id === 'retail') {
+      setAnswers(value => ({
+        ...value,
+        retail: option,
+        retailNumber: option === 'Yes' ? value.retailNumber : '',
+      }))
+      return
+    }
+    if (question.id === 'practice' || question.id === 'rooms' || question.id === 'years' || question.id === 'volume') {
+      setAnswers(value => ({ ...value, [question.id]: option }))
+    }
+  }
+
+  function chooseDual(field: DualField, option: string) {
+    setAnswers(value => ({ ...value, [field]: option }))
   }
 
   function selected(option: string) {
-    if (!question) return false
-    const current = answers[question.id]
-    return Array.isArray(current) ? current.includes(option) : current === option
+    if (!question || dualQuestion) return false
+    if (question.id === 'services') return answers.services.includes(option)
+    if (question.id === 'practice' || question.id === 'license' || question.id === 'retail' || question.id === 'rooms' || question.id === 'years' || question.id === 'volume') {
+      return answers[question.id] === option
+    }
+    return false
   }
 
-  const canContinue = done
+  const licenseNeedsNumber = (LICENSE_WITH_NUMBER as readonly string[]).includes(String(answers.license))
+  const licenseStepReady = Boolean(answers.license) && (!licenseNeedsNumber || Boolean(answers.licenseNumber.trim()))
+  const retailNeedsNumber = answers.retail === 'Yes'
+  const retailStepReady = Boolean(answers.retail) && (!retailNeedsNumber || Boolean(answers.retailNumber.trim()))
+  const placementStepReady = Boolean(answers.treatmentUse && answers.retailDisplay)
+  const servicesNeedsOther = answers.services.includes('Other')
+  const servicesStepReady = answers.services.length > 0 && (!servicesNeedsOther || Boolean(answers.servicesOther.trim()))
+
+  const canContinue = done || sending
     ? false
     : contact
       ? Boolean(answers.name.trim() && answers.business.trim() && answers.email.includes('@') && answers.city.trim() && answers.agreed)
-      : question
-        ? Array.isArray(answers[question.id])
-          ? answers[question.id].length > 0
-          : Boolean(answers[question.id])
-        : false
+      : question?.id === 'license'
+        ? licenseStepReady
+        : question?.id === 'retail'
+          ? retailStepReady
+          : question?.id === 'placement'
+            ? placementStepReady
+            : question?.id === 'services'
+              ? servicesStepReady
+              : question && 'options' in question
+                ? Boolean(answers[question.id as Exclude<typeof question.id, 'placement' | 'services'>])
+                : false
 
-  function continueQuiz() {
+  async function continueQuiz() {
     if (!canContinue) return
     if (contact) {
-      setDone(true)
+      setSending(true)
+      setError('')
+      try {
+        const licenseLabel = String(answers.license)
+        const licenseDetail = answers.licenseNumber.trim()
+          ? `${licenseLabel} · ${answers.licenseNumber.trim()}`
+          : licenseLabel
+        const retailLabel = String(answers.retail)
+        const retailDetail = answers.retailNumber.trim()
+          ? `${retailLabel} · ${answers.retailNumber.trim()}`
+          : retailLabel
+        await submitSpaPartnership({
+          name: answers.name.trim(),
+          business: answers.business.trim(),
+          email: answers.email.trim(),
+          city: answers.city.trim(),
+          website: answers.website.trim(),
+          practice: String(answers.practice),
+          services: formatServices(answers.services, answers.servicesOther),
+          license: licenseDetail,
+          retail: retailDetail,
+          rooms: String(answers.rooms),
+          years: String(answers.years),
+          treatmentUse: answers.treatmentUse,
+          retailDisplay: answers.retailDisplay,
+          volume: String(answers.volume),
+          agreed: answers.agreed,
+        })
+        setDone(true)
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Could not send your application. Please try again.')
+      } finally {
+        setSending(false)
+      }
       return
     }
     setStep(value => value + 1)
@@ -189,7 +314,33 @@ export default function PracticeQuiz({ frame = 'card' }: { frame?: 'card' | 'rai
               </label>
             </div>
           </>
-        ) : question ? (
+        ) : dualQuestion ? (
+          <>
+            <h3 className="mb-3 font-serif text-[clamp(1.7rem,2.8vw,2.15rem)] leading-snug font-normal tracking-[-0.02em]">
+              {dualQuestion.prompt}
+            </h3>
+            <p className="mb-6 text-[13px] leading-relaxed text-[#2B2727]/60">{dualQuestion.hint}</p>
+            <div className="grid gap-6">
+              {dualQuestion.dual.map(item => (
+                <div key={item.id}>
+                  <p className="mb-2.5 text-[14px] font-semibold leading-snug text-[#2B2727]">{item.prompt}</p>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {YES_NO.map(option => (
+                      <button
+                        key={option}
+                        type="button"
+                        onClick={() => chooseDual(item.id, option)}
+                        className={optionClass(answers[item.id] === option)}
+                      >
+                        {option}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : question && 'options' in question ? (
           <>
             <h3 className="mb-3 font-serif text-[clamp(1.7rem,2.8vw,2.15rem)] leading-snug font-normal tracking-[-0.02em]">
               {question.prompt}
@@ -206,25 +357,66 @@ export default function PracticeQuiz({ frame = 'card' }: { frame?: 'card' | 'rai
                 </button>
               ))}
             </div>
+            {question.id === 'services' && servicesNeedsOther ? (
+              <label className="mt-4 grid gap-1.5 text-[11px] font-semibold tracking-[0.12em] text-[#6D6A63] uppercase">
+                Please describe
+                <input
+                  value={answers.servicesOther}
+                  onChange={event => setAnswers(value => ({ ...value, servicesOther: event.target.value }))}
+                  placeholder="Other services offered"
+                  autoComplete="off"
+                  className={fieldClass}
+                />
+              </label>
+            ) : null}
+            {question.id === 'license' && licenseNeedsNumber ? (
+              <label className="mt-4 grid gap-1.5 text-[11px] font-semibold tracking-[0.12em] text-[#6D6A63] uppercase">
+                License number
+                <input
+                  value={answers.licenseNumber}
+                  onChange={event => setAnswers(value => ({ ...value, licenseNumber: event.target.value }))}
+                  placeholder="Enter the license number"
+                  autoComplete="off"
+                  className={fieldClass}
+                />
+              </label>
+            ) : null}
+            {question.id === 'retail' && retailNeedsNumber ? (
+              <label className="mt-4 grid gap-1.5 text-[11px] font-semibold tracking-[0.12em] text-[#6D6A63] uppercase">
+                Retail license number
+                <input
+                  value={answers.retailNumber}
+                  onChange={event => setAnswers(value => ({ ...value, retailNumber: event.target.value }))}
+                  placeholder="Enter the retail license number"
+                  autoComplete="off"
+                  className={fieldClass}
+                />
+              </label>
+            ) : null}
           </>
         ) : null}
       </div>
+      {error ? (
+        <p className="mt-4 text-[13px] leading-relaxed text-[#9B4D4A]" role="alert">
+          {error}
+        </p>
+      ) : null}
       <div className="mt-6 flex items-center justify-between gap-4">
         <button
           type="button"
           onClick={() => setStep(value => Math.max(0, value - 1))}
-          disabled={step === 0}
+          disabled={step === 0 || sending}
           className="text-[13px] text-[#2B2727]/60 transition-colors hover:text-[#2B2727] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ab8584] disabled:opacity-30"
         >
           ← Back
         </button>
         <button
           type="button"
-          onClick={continueQuiz}
+          onClick={() => void continueQuiz()}
           disabled={!canContinue}
           className="bg-[#2B2727] px-6 py-3 text-[13px] tracking-wide text-[#fffdfa] transition-colors hover:bg-[#ab8584] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ab8584] disabled:opacity-40"
         >
-          {contact ? 'Submit application' : 'Continue →'}
+          {contact ? (sending ? 'Sending…' : 'Submit application') : 'Continue →'}
         </button>
       </div>
     </>
