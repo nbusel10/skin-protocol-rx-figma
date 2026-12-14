@@ -448,7 +448,7 @@ export default function HomePage({
 
       {lighter ? <ProtocolQuizSection quietGeometry={quietGeometry} lighter /> : null}
 
-      <section id="founders" className={`scroll-mt-28 py-16 text-[#252520] md:py-[75px] ${lighter ? 'relative overflow-visible' : 'overflow-x-clip bg-[#FFFDFA]'}`}>
+      <section id="founders" className={`scroll-mt-28 py-16 text-[#252520] md:py-[75px] ${lighter ? 'relative overflow-visible' : 'overflow-x-clip bg-[#F5F0EB]'}`}>
         {lighter ? (
           <>
             <RingPair className="-z-10 -right-[14%] top-[6%] md:-right-[6%] md:top-[4%]" size="h-[150px] w-[150px] md:h-[240px] md:w-[240px]" />

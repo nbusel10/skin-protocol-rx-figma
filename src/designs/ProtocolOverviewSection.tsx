@@ -162,6 +162,8 @@ export default function ProtocolOverviewSection({
 }: ProtocolOverviewSectionProps) {
   const t = TONE[tone]
   const stepGridRef = useProtocolStepReveal<HTMLOListElement>()
+  const drawRose = !buttonClassName && tone === 'editorial' && alignHero
+  const buttonClass = buttonClassName ?? (drawRose ? `group transition-[background-color,border-color] duration-200 ${t.button}` : t.button)
   const imageWellClass = alignHero
     ? `relative min-h-[320px] w-[90%] bg-gradient-to-br from-[#FFFDFA] via-[#F7F2EB] to-[#F0E9E0] min-[681px]:h-full min-[681px]:min-h-[320px] min-[681px]:self-center min-[681px]:justify-self-center ${
         imageBackdrop ? 'overflow-visible' : 'overflow-hidden'
@@ -206,8 +208,35 @@ export default function ProtocolOverviewSection({
           <em>{PROTOCOL_SECTION.titleEm}</em>
         </h2>
         <div className="shrink-0 sm:pt-1 sm:text-right">
-          <button type="button" onClick={onCta} className={buttonClassName ?? t.button}>
-            {PROTOCOL_SECTION.cta} <span aria-hidden="true">↗</span>
+          <button type="button" onClick={onCta} className={buttonClass}>
+            {drawRose ? (
+              <>
+                <span className="relative inline-block whitespace-nowrap">
+                  <span>{PROTOCOL_SECTION.cta}</span>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 text-[#ab8584] transition-[clip-path] duration-500 ease-out [clip-path:inset(0_100%_0_0)] group-hover:[clip-path:inset(0_0_0_0)]"
+                  >
+                    {PROTOCOL_SECTION.cta}
+                  </span>
+                </span>
+                <span className="relative inline-block">
+                  <span className="inline-block transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">
+                    ↗
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 text-[#ab8584] transition-[clip-path,transform] duration-500 ease-out [clip-path:inset(0_100%_0_0)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:[clip-path:inset(0_0_0_0)]"
+                  >
+                    ↗
+                  </span>
+                </span>
+              </>
+            ) : (
+              <>
+                {PROTOCOL_SECTION.cta} <span aria-hidden="true">↗</span>
+              </>
+            )}
           </button>
           <p className={t.note}>{PROTOCOL_SECTION.ctaNote}</p>
         </div>
