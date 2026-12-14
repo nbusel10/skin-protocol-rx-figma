@@ -1112,17 +1112,6 @@ export default function App() {
     return (
       <SiteRoot root={site.root}>
       <div className="theme-clear min-h-screen palette-site white-site">
-        <DesignTabs
-          current={
-            design === 'working-2'
-              ? 'working-2'
-              : preview === 'quiz-coverage'
-                ? 'quiz-coverage'
-                : 'working'
-          }
-          onOpen={openGalleryTarget}
-          hrefFor={galleryHref}
-        />
         {!workingPreview && <SiteHeader />}
         <main className="overflow-x-hidden">
           {page === 'product' ? (
