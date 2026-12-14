@@ -598,6 +598,104 @@ export default function HomePage({
         </div>
       </section>
 
+      <p className="border-y border-[#D6CEC3] bg-[#F7F2EB] px-6 py-3 text-center text-[11px] font-semibold tracking-[0.16em] uppercase text-[#6D6A63]">
+        Working 2
+      </p>
+      <section id="founders-working-2" className={`scroll-mt-28 py-16 text-[#252520] md:py-[75px] ${lighter ? 'relative overflow-visible' : 'overflow-x-clip bg-[#FFFDFA]'}`}>
+        {lighter ? (
+          <>
+            <RingPair className="-z-10 -right-[14%] top-[6%] md:-right-[6%] md:top-[4%]" size="h-[150px] w-[150px] md:h-[240px] md:w-[240px]" />
+            <RingPair className="-z-10 -right-[10%] top-[28%] md:-right-[3%] md:top-[28%]" size="h-[150px] w-[150px] md:h-[240px] md:w-[240px]" />
+            <RingPair className="-z-10 -right-[16%] top-[50%] md:-right-[8%] md:top-[52%]" size="h-[150px] w-[150px] md:h-[240px] md:w-[240px]" />
+          </>
+        ) : null}
+        <div className="grid grid-cols-1 items-center gap-12 min-[681px]:grid-cols-[48%_52%]">
+          <div className="px-6 min-[681px]:pl-[max(36px,8vw)] min-[681px]:pr-[8%]">
+            {lighter ? (
+              <OffsetPhoto
+                src="/designs/working/lighter/our-story-foundation-lab.jpg"
+                alt="Linda D. Amend, Susanna Amend, and Christina Corbin formulating together at the lab bench"
+                className="w-[92%]"
+                imgClassName="aspect-[3/2] object-[center_32%]"
+              />
+            ) : quietGeometry ? (
+              <QuietGeometryFrame variant="founders" className="w-[90%]">
+                <img
+                  src="/our-story-foundation-lab.jpg"
+                  alt="Linda D. Amend, Susanna Amend, and Christina Corbin formulating together at the lab bench"
+                  className="aspect-[3/2] h-auto w-full object-cover object-[center_32%]"
+                />
+              </QuietGeometryFrame>
+            ) : (
+              <div className="relative aspect-square w-[90%] overflow-hidden bg-gradient-to-br from-[#FFFDFA] via-[#F7F2EB] to-[#F0E9E0]">
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#FFFDFA] via-[#F7F2EB] to-[#F0E9E0]" />
+                <div className="pointer-events-none absolute top-[12%] left-[8%] h-[42%] w-[28%] rounded-full bg-[#F3EDE5]/40 blur-2xl" />
+                <SunbeamMatGlow />
+                <div className="absolute inset-[8%] z-[1]">
+                  <OffsetFrame />
+                  <div className="relative z-[1] h-full overflow-hidden">
+                    <img
+                      src="/designs/working-2/skin-protocol-rx-rich-barrier-cream-three-perspectives.jpg"
+                      alt="Three hands holding Skin Protocol RX Rich Barrier Cream, representing the chemist, nurse practitioner, and esthetician behind the formulas"
+                      className="h-full w-full object-cover object-center"
+                    />
+                  </div>
+                </div>
+                <p className={FRAME_CAPTION}>From our hands to yours.</p>
+              </div>
+            )}
+          </div>
+          <div className="flex flex-col px-6 min-[681px]:pr-[max(36px,8vw)] min-[681px]:pl-0">
+            <p className={eyebrow}>The family behind the formulas</p>
+            <h2 className="my-3 max-w-[650px] font-serif text-[clamp(40px,8vw,56px)] font-normal leading-[1.08] tracking-[-0.044em] min-[681px]:text-[clamp(44px,4vw,60px)]">
+              Three perspectives.
+              <br />
+              <em className="italic text-[#ab8584]">One purpose.</em>
+            </h2>
+            <p className="mb-4 max-w-[540px] text-[17px] leading-relaxed text-[#595750]">
+              A chemist, a nurse practitioner, and a licensed medical esthetician combine their expertise around one shared vision: skincare that works with your skin, your needs, and your routine.
+            </p>
+            <p className="mb-8 max-w-[540px] text-[17px] leading-relaxed text-[#595750]">
+              From formulation to treatment room to daily routine, every product has a purpose.
+            </p>
+            {lighter ? (
+              <a href="/our-story#our-story" className={`${HAIRLINE_BUTTON} self-start`}>
+                Our Story
+                <span className="inline-block transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">
+                  ↗
+                </span>
+              </a>
+            ) : (
+              <a
+                href={`${site.about}#our-story`}
+                className="group inline-flex min-h-12 w-full self-start items-center justify-center gap-4 bg-[#252520] px-5 text-[11px] font-semibold tracking-[0.1em] uppercase text-white transition-colors duration-200 hover:bg-[#141412] min-[480px]:w-auto"
+              >
+                <span className="relative inline-block whitespace-nowrap">
+                  <span>Our Story</span>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 text-[#ab8584] transition-[clip-path] duration-500 ease-out [clip-path:inset(0_100%_0_0)] group-hover:[clip-path:inset(0_0_0_0)]"
+                  >
+                    Our Story
+                  </span>
+                </span>
+                <span className="relative inline-block">
+                  <span className="inline-block transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">
+                    ↗
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 text-[#ab8584] transition-[clip-path,transform] duration-500 ease-out [clip-path:inset(0_100%_0_0)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:[clip-path:inset(0_0_0_0)]"
+                  >
+                    ↗
+                  </span>
+                </span>
+              </a>
+            )}
+          </div>
+        </div>
+      </section>
+
       <section id="spa" className="relative scroll-mt-28 overflow-hidden bg-[#2B2727] text-[#F7F4EF]">
         <div className="grid grid-cols-1 min-[900px]:min-h-[640px] min-[900px]:grid-cols-[minmax(0,0.86fr)_1.14fr]">
           <div className="flex flex-col justify-center px-6 py-16 min-[900px]:py-20 min-[900px]:pl-[max(36px,6vw)] min-[900px]:pr-12">
