@@ -123,7 +123,7 @@ export default function HeroSectionPreview() {
           Five ways to open the page. The hero is the page name. The homepage section sits underneath, unchanged.
         </p>
         <a
-          href="/designs/working"
+          href="/"
           className="mt-5 inline-flex text-[12px] font-semibold tracking-[0.08em] text-[#252520] uppercase underline-offset-4 hover:text-[#ab8584] hover:underline"
         >
           ← Back to Working

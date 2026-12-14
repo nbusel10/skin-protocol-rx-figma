@@ -146,7 +146,7 @@ export default function QuizCoveragePreview() {
             </h1>
           </div>
           <a
-            href="/designs/working"
+            href="/"
             className="text-[12px] font-semibold tracking-[0.08em] text-[#6D6A63] uppercase underline-offset-4 hover:text-[#ab8584] hover:underline"
           >
             ← Back to Working

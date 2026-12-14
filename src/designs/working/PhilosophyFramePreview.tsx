@@ -738,7 +738,7 @@ export default function PhilosophyFramePreview() {
           <a href="#play-family" className="text-[12px] font-semibold tracking-[0.08em] uppercase underline-offset-4 hover:underline" style={{ color: ROSE }}>
             Playful motion ↓
           </a>
-          <a href="/designs/working" className="text-[12px] font-semibold tracking-[0.08em] uppercase underline-offset-4 hover:underline" style={{ color: CHARCOAL }}>
+          <a href="/" className="text-[12px] font-semibold tracking-[0.08em] uppercase underline-offset-4 hover:underline" style={{ color: CHARCOAL }}>
             ← Back to Working
           </a>
         </div>

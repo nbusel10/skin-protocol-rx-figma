@@ -15,7 +15,7 @@ export type SitePaths = {
 }
 
 const WORKING: SitePaths = {
-  root: '/designs/working',
+  root: '/',
   about: '/about',
   shop: '/designs/working/shop',
   protocol: '/designs/working/protocol',

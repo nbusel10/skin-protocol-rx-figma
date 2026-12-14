@@ -14,7 +14,7 @@ export default function LighterPreview() {
           <p className="mt-0.5 text-sm text-[#6D6A63]">Same words and type. Quieter header, buttons, and captions. Not on the working page yet.</p>
         </div>
         <a
-          href="/designs/working"
+          href="/"
           className="text-[12px] font-semibold tracking-[0.08em] uppercase text-[#2B2727] underline-offset-4 hover:text-[#ab8584] hover:underline"
         >
           ← Working

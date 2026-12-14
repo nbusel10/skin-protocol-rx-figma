@@ -21,7 +21,7 @@ const ITEMS: {
     id: 'rose',
     name: 'Rose',
     line: 'Warm ivory and rose. The current revision.',
-    href: '/',
+    href: '/rose',
     image: '/v2-collection-lineup.jpg',
     bar: '#B88E91',
   },

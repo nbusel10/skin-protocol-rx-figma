@@ -1,7 +1,7 @@
 @echo off
 cd /d "%~dp0"
 set PORT=8445
-set URL=http://127.0.0.1:%PORT%/designs/working
+set URL=http://127.0.0.1:%PORT%/
 
 REM Free the port if a previous Vite/dev server is still holding it
 for /f "tokens=5" %%a in ('netstat -ano ^| findstr ":%PORT% " ^| findstr LISTENING') do (

@@ -156,7 +156,7 @@ export default function HeroBackgroundPreview() {
           Same left-column copy and product photo. Only the right-column background treatment changes.
         </p>
         <a
-          href="/designs/working"
+          href="/"
           className="mt-5 inline-flex text-[12px] font-semibold tracking-[0.08em] uppercase text-[#252520] underline-offset-4 hover:text-[#ab8584] hover:underline"
         >
           ← Back to Working

@@ -109,6 +109,7 @@ type RouteState = {
 }
 
 const ORIGINAL_PREFIX = '/original'
+const ROSE_PREFIX = '/rose'
 
 const PAGE_TITLES: Record<Page, string> = {
   home: 'Skin Protocol RX',
@@ -372,6 +373,7 @@ function toUrl(
     if (preview === 'track') return design === 'working' ? `${base}/track-order` : `${base}${root}/track-order`
     if (page === 'glossary') return `${base}${root}/ingredient-glossary`
     if (page === 'education') return `${base}${root}/product-education`
+    if (design === 'working') return base || '/'
     return `${base}${root}`
   }
   if (isDesignId(design)) {
@@ -383,8 +385,9 @@ function toUrl(
   let path = pagePath(page, productId, shopStep, hash, preview)
   if (version === 'v1') {
     path = path === '/' ? ORIGINAL_PREFIX : `${ORIGINAL_PREFIX}${path}`
+  } else if (path === '/') {
+    path = ROSE_PREFIX
   }
-  if (path === '/') return `${base || '/'}`
   return `${base}${path}`
 }
 
@@ -475,7 +478,8 @@ function parseLocation(pathname: string, search = '', hash = ''): RouteState {
     return route('home', { design: id, designPage: 'home', version: 'v2' })
   }
 
-  if (path === '/' || path === '') return route('home', { version })
+  if (path === ROSE_PREFIX || path === `${ROSE_PREFIX}/`) return route('home', { version: 'v2' })
+  if (path === '/' || path === '') return route('home', { design: 'working', designPage: 'home', version: 'v2' })
   if (path === '/shop') return route('shop', { shopStep, version })
   if (path === '/protocol') return route('protocol', { version })
   if (path === '/our-story') return route('story', { hash: storyHash, version })
@@ -560,7 +564,9 @@ function applyDocumentTitle(
                           ? 'Contact | Skin Protocol RX'
                           : preview === 'track'
                             ? 'Track Your Order | Skin Protocol RX'
-                            : `${siteLabel} | Skin Protocol RX`
+                            : design === 'working'
+                              ? 'Skin Protocol RX'
+                              : `${siteLabel} | Skin Protocol RX`
     return
   }
   if (isDesignId(design)) {
@@ -660,7 +666,7 @@ type WorkingSiteBundle = {
 }
 
 const workingBundle: WorkingSiteBundle = {
-  root: '/designs/working',
+  root: '/',
   SiteRootProvider,
   Header: WorkingHeader,
   Footer: WorkingFooter,

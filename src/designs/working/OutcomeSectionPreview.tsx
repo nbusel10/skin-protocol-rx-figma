@@ -372,7 +372,7 @@ export default function OutcomeSectionPreview() {
           Six ways to show a before and an after. Every photograph is a placeholder. Nothing here is a client result.
         </p>
         <a
-          href="/designs/working"
+          href="/"
           className="mt-5 inline-flex text-[12px] font-semibold tracking-[0.08em] text-[#252520] uppercase underline-offset-4 hover:text-[#ab8584] hover:underline"
         >
           ← Back to Working
