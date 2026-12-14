@@ -442,6 +442,61 @@ export default function HomePage({
         }}
       />
 
+      <p className="border-y border-[#D6CEC3] bg-[#F7F2EB] px-6 py-3 text-center text-[11px] font-semibold tracking-[0.16em] uppercase text-[#6D6A63]">
+        Working 2
+      </p>
+      <ProtocolOverviewSection
+        id="what-is-the-protocol-working-2"
+        tone="editorial"
+        imageRight
+        alignHero
+        imageSrc="/designs/working-2/skin-protocol-rx-skincare-routine-cleanser-toner-vitamin-c.jpg"
+        imageAlt="Woman applying Skin Protocol RX cream beside Chamomile Cream Cleanser, Niacinamide Rosewater Toner, and Brighten Glow C Serum with 20% Pure Vitamin C"
+        imageClassName="object-contain object-center"
+        imageCaption={lighter || quietGeometry ? undefined : 'A ritual with purpose'}
+        imageBackdrop={
+          lighter ? undefined : quietGeometry ? (
+            <div className="qg-frame qg-layout qg-layout-protocol pointer-events-none absolute inset-0 z-0 overflow-visible">
+              <QuietGeometryMotif variant="protocol" />
+            </div>
+          ) : (
+            <>
+              <SunbeamMatGlow />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-[calc(8%-1.25rem)] right-[calc(8%-1.25rem)] bottom-[8%] left-[calc(8%+2rem)] border border-[#C4A8A6] sm:left-[calc(8%+2.5rem)]"
+              />
+            </>
+          )
+        }
+        eyebrowClassName={lighter ? EYEBROW_QUIET : undefined}
+        buttonClassName={lighter ? HAIRLINE_BUTTON_INLINE : undefined}
+        sectionClassName={lighter ? 'scroll-mt-28 overflow-visible py-16 text-[#252520] md:py-[75px]' : undefined}
+        spf={lighter ? undefined : 'For daytime routines, finish with your favorite SPF.'}
+        imageSlot={
+          lighter ? (
+            <div className="flex items-center px-6 py-4 min-[681px]:px-[8%] min-[681px]:py-8">
+              <OffsetPhoto
+                src="/designs/working/lighter/protocol-hero.jpg"
+                alt="Skin Protocol RX bottles and jars on stone in sunlit spa light"
+                className="w-full"
+                imgClassName="h-[clamp(320px,36vw,520px)] object-[center_top]"
+              />
+            </div>
+          ) : undefined
+        }
+        onCta={() => {
+          if (lighter) {
+            document.getElementById('protocol')?.scrollIntoView({ behavior: 'smooth' })
+            return
+          }
+          window.location.assign(site.protocol)
+        }}
+        onStepClick={step => {
+          window.location.assign(lighter ? `/shop?step=${step}` : site.shopStep(step))
+        }}
+      />
+
       {SHOW_OUTCOMES_SECTION ? (
         <OutcomesSection decoration={lighter ? 'bullseye' : 'ascent'} composedHeader={!lighter} animateTimeline />
       ) : null}
