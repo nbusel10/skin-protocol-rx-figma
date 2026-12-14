@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cartItemCount, loadQuizSession } from '../../lib/quizSession'
 import { useSiteRoot } from './siteRoot'
 import SocialLinks from './SocialLinks'
@@ -13,8 +13,10 @@ const NAV = [
 
 export default function Header({ lighter = false }: { lighter?: boolean }) {
   const site = useSiteRoot()
+  const headerRef = useRef<HTMLElement>(null)
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [menuTop, setMenuTop] = useState(0)
   const [cartCount, setCartCount] = useState(() => cartItemCount(loadQuizSession()))
 
   useEffect(() => {
@@ -28,6 +30,23 @@ export default function Header({ lighter = false }: { lighter?: boolean }) {
     window.addEventListener('sprx-cart-updated', syncCart)
     return () => window.removeEventListener('sprx-cart-updated', syncCart)
   }, [])
+
+  useEffect(() => {
+    if (!mobileOpen) return
+    const measure = () => setMenuTop(headerRef.current?.getBoundingClientRect().bottom ?? 0)
+    measure()
+    window.addEventListener('resize', measure)
+    window.addEventListener('scroll', measure, { passive: true })
+    return () => {
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('scroll', measure)
+    }
+  }, [mobileOpen])
+
+  function toggleMobile() {
+    setMenuTop(headerRef.current?.getBoundingClientRect().bottom ?? 0)
+    setMobileOpen(value => !value)
+  }
 
   function jump(id: string) {
     setMobileOpen(false)
@@ -83,6 +102,7 @@ export default function Header({ lighter = false }: { lighter?: boolean }) {
   return (
     <>
       <header
+        ref={headerRef}
         className="relative z-50 font-sans transition-all duration-300"
         style={{
           backgroundColor: lighter
@@ -165,7 +185,7 @@ export default function Header({ lighter = false }: { lighter?: boolean }) {
             <button
               type="button"
               className="text-charcoal lg:hidden"
-              onClick={() => setMobileOpen(value => !value)}
+              onClick={toggleMobile}
               aria-label="Menu"
               aria-expanded={mobileOpen}
             >
@@ -186,7 +206,10 @@ export default function Header({ lighter = false }: { lighter?: boolean }) {
       {mobileOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-black/30" onClick={() => setMobileOpen(false)} />
-          <div className={`absolute top-0 right-0 flex h-full w-72 flex-col px-8 pt-20 shadow-2xl ${lighter ? 'bg-white' : 'bg-ivory'}`}>
+          <div
+            className={`absolute right-0 bottom-0 flex w-72 flex-col overflow-y-auto px-8 pt-8 shadow-2xl ${lighter ? 'bg-white' : 'bg-ivory'}`}
+            style={{ top: menuTop }}
+          >
             <nav className="flex flex-col gap-6" aria-label="Mobile navigation">
               {NAV.map(item => (
                 <button
