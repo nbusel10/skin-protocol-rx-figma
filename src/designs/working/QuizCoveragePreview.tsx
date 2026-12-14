@@ -22,21 +22,27 @@ const PRODUCTS = [
   'TripleGlow (weekly)',
 ] as const
 
-/** Times each product is in the recommended routine. */
+/**
+ * Times each product is recommended in the routine.
+ * For 3-product Essentials, Treat counts include the “Add a personalized serum” offer
+ * (cleanser + toner + moisturizer stay the fixed 3; the serum is the opt-in Treat).
+ */
 const IN_ROUTINE = {
-  three: [175518, 82530, 193536, 0, 0, 0, 0, 33328, 31184, 0, 161280, 96768, 0, 0],
+  three: [175518, 82530, 193536, 41205, 64950, 48159, 10503, 47092, 46139, 0, 161280, 96768, 0, 0],
   four: [175518, 82530, 193536, 50930, 82042, 60786, 12236, 26748, 25306, 0, 161280, 96768, 0, 0],
   six: [175518, 82530, 193536, 50930, 82042, 60786, 12236, 26748, 25306, 258048, 161280, 96768, 64512, 96012],
 } as const
 
 /**
- * Times each product is an "Also consider" runner-up (serum, cleanser, or Holy Grail).
- * Index order matches PRODUCTS. Toner, creams, eye cream, and TripleGlow stay 0.
+ * Times each product is an "Also consider" runner-up (serum, cleanser, Holy Grail, or TripleGlow).
+ * Index order matches PRODUCTS. Toner, creams, and eye cream stay 0.
+ * TripleGlow is Also whenever offered as a complementary cleanser and not already weekly In routine.
+ * Complementary TripleGlow is offered on every non-reactive result.
  */
 const ALSO_CONSIDER = {
-  three: [76734, 174006, 0, 64411, 62269, 57418, 22158, 24978, 26796, 0, 0, 0, 64512, 0],
-  four: [76734, 174006, 0, 65622, 51075, 51424, 22893, 32482, 34534, 0, 0, 0, 64512, 0],
-  six: [76734, 174006, 0, 65622, 51075, 51424, 22893, 32482, 34534, 0, 0, 0, 0, 0],
+  three: [76734, 174006, 0, 64411, 62269, 57418, 22158, 24978, 26796, 0, 0, 0, 64512, 129024],
+  four: [76734, 174006, 0, 65622, 51075, 51424, 22893, 32482, 34534, 0, 0, 0, 64512, 129024],
+  six: [76734, 174006, 0, 65622, 51075, 51424, 22893, 32482, 34534, 0, 0, 0, 0, 33012],
 } as const
 
 const STEPS = [
@@ -172,9 +178,9 @@ export default function QuizCoveragePreview() {
         <div className="border border-[#D6CEC3] bg-[#EDE8E0] px-5 py-4 text-[14px] leading-relaxed text-[#45403F]">
           <p className="font-semibold text-[#252520]">How to read the chart</p>
           <p className="mt-1">
-            For each product, the gray / blue / green bars are times it lands in the recommended routine. The rose bars
-            are times it is an “Also consider” runner-up serum or daily cleanser. Example: Bakuchiol is never in the
-            3-product routine (0%), but it is Also consider for about a third of those answers.
+            For each product, the gray / blue / green bars are times it is the recommended pick. The rose bars are
+            “Also consider” runner-ups. On 3-product Essentials, Treat bars include the “Add a personalized serum”
+            offer (the top-scoring serum), not only Matrix/Elixir toner swaps when reactivity is Often.
           </p>
         </div>
 
@@ -217,10 +223,10 @@ export default function QuizCoveragePreview() {
           </div>
           <p className="mt-3 text-[12px] text-[#6D6A63]">
             Source: buildProtocol over 4 skin types × 256 concern sets × 4 reactivity answers × 63 question-5
-            multi-select combos, for each of the 3 routine-size choices. “Also consider” covers the next-ranked serum
-            and the losing daily cleanser when it scored. Toner, creams, eye cream, oil, and TripleGlow are never the
-            alternative. The 4-product and full Also-consider bars match, because runner-ups do not depend on eye cream
-            or oil.
+            multi-select combos, for each of the 3 routine-size choices. 3-product Treat “in” counts include the
+            Essentials optional serum offer. “Also consider” covers the next-ranked serum, the losing daily cleanser,
+            Holy Grail when allowed, and TripleGlow as a complementary cleanser on every non-reactive result. On Full,
+            TripleGlow can also be In routine as weekly polish. Toner, creams, and eye cream are never the alternative.
           </p>
         </section>
 

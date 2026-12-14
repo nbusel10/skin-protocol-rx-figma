@@ -614,42 +614,23 @@ export default function HomePage({
             Notes we share with the people who use the formulas.
           </p>
           <div className="mt-12 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-            {(lighter
-              ? [
-                  {
-                    caption: 'In black and white, you see the truth. No filter. Just protocol.',
-                    src: '/designs/working/lighter/shop-hero.jpg',
-                    alt: 'Skin Protocol RX formulas arranged on a studio table',
-                  },
-                  {
-                    caption: 'The Holy Grail is here. Not another ten-step trend. This is a protocol.',
-                    src: '/designs/working/lighter/protocol-hero.jpg',
-                    alt: 'A Skin Protocol RX treatment setup',
-                  },
-                  {
-                    caption: 'Your skin does not need another ten-step routine. It needs intention.',
-                    src: '/designs/working/lighter/founders-lab.jpg',
-                    alt: 'The Skin Protocol RX family at work in the lab',
-                  },
-                ]
-              : [
-                  {
-                    caption: 'In black and white, you see the truth. No filter. Just protocol.',
-                    src: '/designs/working/shop-hero.jpg',
-                    alt: 'Skin Protocol RX formulas arranged on a studio table',
-                  },
-                  {
-                    caption: 'The Holy Grail is here. Not another ten-step trend. This is a protocol.',
-                    src: '/designs/working/protocol-hero.jpg',
-                    alt: 'A Skin Protocol RX treatment setup',
-                  },
-                  {
-                    caption: 'Your skin does not need another ten-step routine. It needs intention.',
-                    src: '/designs/working/spa-room-wide.jpg',
-                    alt: 'A quiet spa treatment room',
-                  },
-                ]
-            ).map(post => (
+            {[
+              {
+                caption: 'In black and white, you see the truth. No filter. Just protocol.',
+                src: '/designs/working-2/skin-protocol-rx-rich-barrier-cream-three-perspectives.jpg',
+                alt: 'Hands presenting the Rich Barrier Cream jar',
+              },
+              {
+                caption: 'The Holy Grail is here. Not another ten-step trend. This is a protocol.',
+                src: '/designs/working-2/skin-protocol-rx-skincare-routine-cleanser-toner-vitamin-c.jpg',
+                alt: 'Morning protocol with cleanser, toner, and vitamin C serum',
+              },
+              {
+                caption: 'Your skin does not need another ten-step routine. It needs intention.',
+                src: '/designs/working-2/skin-protocol-rx-skincare-lab-formulation-and-research.jpg',
+                alt: 'The Skin Protocol RX team formulating in the lab',
+              },
+            ].map(post => (
               <a
                 key={post.src}
                 href="https://www.instagram.com/skinprotocolrx/"
@@ -657,7 +638,7 @@ export default function HomePage({
                 rel="noreferrer"
                 className="group block"
               >
-                <img src={post.src} alt={post.alt} className="aspect-[4/5] w-full object-cover" />
+                <img src={post.src} alt={post.alt} className="aspect-square w-full object-cover" />
                 <div className="mt-4 flex justify-end">
                   <span className="text-[#ab8584] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">
                     ↗

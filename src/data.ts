@@ -142,14 +142,14 @@ export const PRODUCTS: Product[] = [
     keyIngredients: [
       { name: 'Chamomile Flower Extract', benefit: 'Calms visible irritation and soothes skin' },
       { name: 'Rosa Damascena Flower Water', benefit: 'Hydrates and softens while cleansing' },
-      { name: 'Panthenol', benefit: 'Supports comfort and barrier recovery' },
+      { name: 'Jojoba Seed Oil', benefit: 'Conditions and balances without heaviness' },
     ],
     fullIngredients: [
-      'Rosa Damascena Flower Water', 'Glycerin', 'Coco-Glucoside', 'Decyl Glucoside',
-      'Cetearyl Olivate', 'Sorbitan Olivate', 'Simmondsia Chinensis (Jojoba) Seed Oil',
-      'Coco-Caprylate', 'Isoamyl Laurate', 'Chamomilla Recutita (Matricaria) Flower Extract',
-      'Panthenol', 'Gluconolactone', 'Sodium Benzoate', 'Xanthan Gum',
-      'Cyamopsis Tetragonoloba (Guar) Gum', 'Citric Acid',
+      'Rosa Damascena Flower Water', 'Sodium Cocoyl Isethionate', 'Glycerin', 'Decyl Glucoside',
+      'Coco-Glucoside', 'Simmondsia Chinensis (Jojoba) Seed Oil', 'Cetearyl Olivate', 'Sorbitan Olivate',
+      'Gluconolactone', 'Sodium Benzoate', 'Isoamyl Laurate',
+      'Chamomilla Recutita (Matricaria) Flower Extract', 'Cetyl Alcohol', 'Sclerotium Gum',
+      'Xanthan Gum', 'Sodium Phytate', 'Citric Acid',
     ],
   },
   {
@@ -179,12 +179,12 @@ export const PRODUCTS: Product[] = [
     keyIngredients: [
       { name: 'Aloe Vera Leaf Juice', benefit: 'Soothes and helps preserve moisture' },
       { name: 'Rosa Damascena Flower Water', benefit: 'Refreshes and softens as it cleanses' },
-      { name: 'Panthenol', benefit: 'Conditions skin after cleansing' },
+      { name: 'Bamboo Extract', benefit: 'Botanical support for a refined, comfortable cleanse' },
     ],
     fullIngredients: [
-      'Rosa Damascena Flower Water', 'Aloe Barbadensis Leaf Juice', 'Glycerin', 'Panthenol',
-      'Coco-Glucoside', 'Coco-Caprylate', 'Isoamyl Laurate', 'Xanthan Gum',
-      'Gluconolactone', 'Sodium Benzoate',
+      'Rosa Damascena Flower Water', 'Aloe Barbadensis Leaf Juice', 'Glycerin', 'Coco Glucoside',
+      'Coco Caprylate', 'Propanediol', 'Xanthan Gum', 'Gluconolactone', 'Sodium Benzoate',
+      'Helianthus Annuus (Sunflower) Seed Oil & Bambusa Vulgaris Extract',
     ],
   },
   {
@@ -214,15 +214,14 @@ export const PRODUCTS: Product[] = [
     howToUse: 'Massage 1–2 pumps onto damp skin. Rinse with lukewarm water. Use 1 to 3 times per week, as tolerated. Apply SPF during the day.',
     keyIngredients: [
       { name: 'Glycolic Acid', benefit: 'Gently resurfaces for smoother-looking skin' },
-      { name: 'Bromelain', benefit: 'Fruit enzyme that supports polish and renewal' },
-      { name: 'Ferulic Acid', benefit: 'Antioxidant support during exfoliation' },
+      { name: 'Pumpkin Fruit Ferment', benefit: 'Supports gentle polish and renewal during cleansing' },
+      { name: 'Fruit Enzyme Complex', benefit: 'Enzymatic exfoliation for a brighter-looking finish' },
     ],
     fullIngredients: [
-      'Rosa Damascena (Rose) Flower Water', 'Glycerin', 'Cocamidopropyl Betaine', 'Coco Glucoside',
-      'Propanediol', 'Isoamyl Laurate', 'Coco-Caprylate', 'Xanthan Gum', 'Sclerotium Gum',
-      'Ferulic Acid', 'Glycolic Acid', 'Cucurbita Pepo (Pumpkin) Fruit Powder', 'Bromelain',
-      'Ficus Carica (Fig) Seed Powder', 'Maranta Arundinacea (Arrowroot) Root Powder',
-      'Gluconolactone', 'Sodium Benzoate', 'Arginine',
+      'Rosa Damascena Flower Water', 'Aloe Barbadensis Leaf Juice', 'Decyl Glucoside', 'Glycolic Acid',
+      'Coco-Glucoside', 'Glycerin', 'Lactobacillus/Pumpkin Fruit Ferment Filtrate', 'Panthenol',
+      'Avena Sativa (Oat) Kernel Extract', 'Propanediol', 'Fruit Enzyme Complex PF',
+      'Gluconolactone', 'Sodium Benzoate',
     ],
   },
   {
@@ -285,13 +284,13 @@ export const PRODUCTS: Product[] = [
     ],
     howToUse: 'Apply 2–3 drops to clean skin in the morning and evening. Gently massage into the face, neck, and décolleté using upward motions. Follow with moisturizer. Use SPF during the day. Store in a cool, dry place away from direct sunlight. Introduce gradually if new to high-strength vitamin C.',
     keyIngredients: [
-      { name: 'L-Ascorbic Acid 20%', benefit: 'Potent antioxidant that brightens and protects' },
+      { name: 'Ascorbic Acid 20%', benefit: 'Potent antioxidant that brightens and protects' },
       { name: 'Ferulic Acid', benefit: 'Stabilizes vitamin C and boosts efficacy' },
-      { name: 'Sodium Phytate', benefit: 'Supports formula stability' },
+      { name: 'Coconut Fruit Ferment', benefit: 'Supports a balanced, conditioned finish' },
     ],
     fullIngredients: [
-      'Aqua (Water)', 'L-Ascorbic Acid', 'Glycerin', 'Propanediol',
-      'Ferulic Acid', 'Sodium Phytate', 'Gluconolactone', 'Sodium Benzoate',
+      'Distilled water', 'Ascorbic Acid', 'Glycerin', 'Ferulic Acid',
+      'Lactobacillus Ferment & Lactobacillus & Cocos Nucifera (Coconut) Fruit Extract',
     ],
   },
   {
@@ -326,6 +325,7 @@ export const PRODUCTS: Product[] = [
     ],
     fullIngredients: [
       'Rosa Damascena Flower Water', 'Sodium Hyaluronate', 'Citrus Aurantium Flower Oil',
+      'Gluconolactone', 'Sodium Benzoate',
     ],
   },
   {
@@ -355,12 +355,13 @@ export const PRODUCTS: Product[] = [
     keyIngredients: [
       { name: 'Glycine, Lysine & Proline', benefit: 'Amino acids that support resilient-looking skin' },
       { name: 'Niacinamide', benefit: 'Refines texture and supports barrier function' },
-      { name: 'Sodium Hyaluronate', benefit: 'Replenishes hydration' },
+      { name: 'Licorice Root Extract', benefit: 'Supports a more even-looking complexion' },
     ],
     fullIngredients: [
-      'Rosa Damascena Flower Water', 'Aloe Barbadensis Leaf Juice', 'Niacinamide',
-      'Glycine', 'Lysine', 'Proline', 'Sodium Hyaluronate', 'Glycerin',
-      'Gluconolactone', 'Sodium Benzoate',
+      'Rosa Damascena Flower Water', 'Glycerin', 'Glycine', 'Lysine', 'Proline', 'Niacinamide',
+      'Sodium Hyaluronate', 'Gluconolactone', 'Sodium Benzoate',
+      'Glycyrrhiza Glabra (Licorice) Root Extract',
+      'Citrus Aurantium Amara (Bitter Orange) Flower Oil',
     ],
   },
   {
@@ -390,11 +391,12 @@ export const PRODUCTS: Product[] = [
     keyIngredients: [
       { name: 'Pisum Sativum (Pea) Peptide', benefit: 'Supports firmness and collagen-looking resilience' },
       { name: 'Proline, Glycine & Lysine', benefit: 'Amino acids that rebuild and revitalize' },
-      { name: 'Sodium Hyaluronate', benefit: 'Hydrates and plumps' },
+      { name: 'Bamboo Leaf/Stem Oil', benefit: 'Botanical finish that supports a smooth, conditioned feel' },
     ],
     fullIngredients: [
-      'Rosa Damascena Flower Water', 'Sodium Hyaluronate', 'Proline', 'Glycine', 'Lysine',
-      'Gluconolactone', 'Sodium Benzoate', 'Pisum Sativum (Pea) Peptide', 'Glycerin', 'Propanediol',
+      'Rosa Damascena Flower Water', 'Glycerin', 'Proline', 'Glycine', 'Lysine',
+      'Pisum Sativum (Pea) Peptide', 'Gluconolactone', 'Sodium Benzoate',
+      'Bambusa Vulgaris Leaf/Stem Oil',
     ],
   },
   {
@@ -463,11 +465,12 @@ export const PRODUCTS: Product[] = [
       { name: 'Beta-Glucan', benefit: 'Soothes while supporting renewal' },
     ],
     fullIngredients: [
-      'Rosa Damascena Flower Water', 'Propanediol', 'Glycerin', 'Niacinamide', 'Sclerotium Gum',
-      'Xanthan Gum', 'Beta-Glucan', 'Avena Sativa (Oat) Kernel Extract', 'Sodium Hyaluronate',
-      'Coco-Caprylate', 'Isoamyl Laurate', 'Bakuchiol', 'Cetearyl Olivate', 'Sorbitan Olivate',
-      'Tocopherol', 'Glycyrrhiza Glabra (Licorice) Root Extract', 'Camellia Sinensis Leaf Extract',
-      'Panthenol', 'Gluconolactone', 'Sodium Benzoate', 'Citric Acid',
+      'Rosa Damascena Flower Water', 'Niacinamide', 'Propanediol', 'Cetearyl Olivate', 'Sorbitan Olivate',
+      'Glycerin', 'Squalane', 'Aqua', 'Bakuchiol', 'Isoamyl Laurate', 'Camellia Sinensis Leaf Extract',
+      'Glycyrrhiza Glabra Root Extract', 'Gluconolactone', 'Sodium Benzoate', 'Panthenol',
+      'Phospholipids', 'Lactobacillus Ferment', 'Tocopherol', 'Sodium Phytate', 'Sclerotium Gum',
+      'Xanthan Gum', 'Sodium Hyaluronate', 'Beta-Glucan', 'Citric Acid', 'L-arginine',
+      'Helianthus Annuus (Sunflower) Seed Oil & Bambusa Vulgaris Extract',
     ],
   },
   {
@@ -500,10 +503,10 @@ export const PRODUCTS: Product[] = [
       { name: 'Squalane', benefit: 'Lightweight lipid support' },
     ],
     fullIngredients: [
-      'Rosa Damascena Flower Water', 'Aloe Barbadensis Leaf Juice', 'Propanediol', 'Betaine',
-      'Sodium Hyaluronate', 'Cetearyl Olivate', 'Sorbitan Olivate', 'Cetearyl Alcohol', 'Squalane',
+      'Rosa Damascena Flower Water', 'Aloe Barbadensis Leaf Juice', 'Squalane', 'Propanediol',
+      'Betaine', 'Sodium Hyaluronate', 'Cetearyl Olivate', 'Cetearyl Alcohol',
       'Butyrospermum Parkii (Shea) Butter', 'Simmondsia Chinensis (Jojoba) Seed Oil',
-      'Gluconolactone', 'Sodium Benzoate',
+      'Gluconolactone', 'Sodium Benzoate', 'Bambusa Vulgaris Leaf/Stem Oil',
     ],
   },
   {
@@ -540,6 +543,7 @@ export const PRODUCTS: Product[] = [
       'Butyrospermum Parkii (Shea) Butter', 'Cetearyl Olivate', 'Sorbitan Olivate',
       'Rosa Canina Fruit Oil', 'Glycerin', 'Sodium Hyaluronate', 'Cetyl Alcohol',
       'Gluconolactone', 'Sodium Benzoate', 'Squalane', 'Arginine',
+      'Simmondsia Chinensis (Jojoba) Seed Oil', 'Boswellia Carterii Oil',
     ],
   },
   {
@@ -572,11 +576,14 @@ export const PRODUCTS: Product[] = [
       { name: 'Niacinamide', benefit: 'Supports a brighter, smoother look' },
     ],
     fullIngredients: [
-      'Rosa Damascena Flower Water', 'Aloe Barbadensis Leaf Juice', 'Glycerin',
-      'Butyrospermum Parkii (Shea) Butter', 'Simmondsia Chinensis (Jojoba) Seed Oil', 'Squalane',
-      'Cetearyl Olivate', 'Sorbitan Olivate', 'Cetyl Alcohol', 'Niacinamide', 'Sodium Hyaluronate',
-      'Arginine', 'Camellia Sinensis Leaf Extract', 'Caffeine', 'Gluconolactone',
-      'Punica Granatum Extract', 'Sodium Benzoate',
+      'Rosa Damascena Flower Water', 'Aloe Barbadensis Leaf Juice', 'Water', 'Niacinamide',
+      'Squalane', 'Glycerin', 'Propanediol', 'Cetearyl Olivate', 'Sorbitan Olivate', 'Betaine',
+      'Lactobacillus/Oat Ferment Extract Filtrate', 'Phospholipids', 'Panthenol',
+      'Lactobacillus Ferment Lysate', 'Camellia Sinensis Leaf Extract', 'Punica Granatum Extract',
+      'Caffeine', 'Butyrospermum Parkii (Shea) Butter', 'Simmondsia Chinensis (Jojoba) Seed Oil',
+      'Rosa Canina Fruit Oil', 'Gluconolactone', 'Sodium Benzoate', 'Cetyl Alcohol', 'Tocopherol',
+      'Sodium Citrate', 'Citrus Aurantium Amara (Bitter Orange) Flower Oil', 'Sclerotium Gum',
+      'Sodium Hyaluronate', 'Citric Acid',
     ],
   },
   {
@@ -609,7 +616,7 @@ export const PRODUCTS: Product[] = [
       { name: 'Frankincense Oil', benefit: 'Illuminating botanical antioxidant support' },
     ],
     fullIngredients: [
-      'Squalane', 'Commiphora Myrrha Oil', 'Boswellia Carterii Oil', 'Tocopherol',
+      'Squalane', 'Myrrh (Commiphora Myrrha) Oil', 'Frankincense (Boswellia Carterii) Oil',
     ],
   },
 ]

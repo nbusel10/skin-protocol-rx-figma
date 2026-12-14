@@ -2,9 +2,11 @@ import {
   buildProtocol,
   DEFAULT_FUN_QUESTION,
   funQuestionById,
+  optionalTreat,
   QUIZ_CONCERNS,
   QUIZ_SKIN_TYPES,
   REACTIVITY_OPTIONS,
+  recommendedExfoliatingCleanser,
   type ProtocolAnswers,
   type StepsPreference,
 } from '../src/lib/buildProtocol'
@@ -67,9 +69,14 @@ for (const steps of STEPS) {
           n++
           for (const p of result.products) inRoutine[p.id]++
           if (result.weekly) inRoutine[result.weekly.id]++
+          // Essentials “Add a personalized serum” offer — recommended Treat, not yet in the 3-product line.
+          const treatOffer = optionalTreat(answers)
+          if (treatOffer && !result.products.some(p => p.id === treatOffer.id)) inRoutine[treatOffer.id]++
           if (result.alternative) also[result.alternative.id]++
           if (result.cleanserAlternative) also[result.cleanserAlternative.id]++
-        if (result.oilAlternative) also[result.oilAlternative.id]++
+          if (result.oilAlternative) also[result.oilAlternative.id]++
+          const exfoliating = recommendedExfoliatingCleanser(answers)
+          if (exfoliating && result.weekly?.id !== exfoliating.id) also[exfoliating.id]++
         }
       }
     }
