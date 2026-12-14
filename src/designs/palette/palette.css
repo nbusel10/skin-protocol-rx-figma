@@ -39,6 +39,36 @@
   color: #2B2727;
 }
 
+/* The resting ink remap shares specificity with hover utilities and loads later,
+   so outline buttons filled espresso and kept espresso text. Hover color wins. */
+.palette-site :is(.hover\:text-white:hover, .focus-visible\:text-white:focus-visible) {
+  color: #FFFDFA;
+}
+
+.palette-site :is(
+  .hover\:text-\[\#ab8584\]:hover,
+  .hover\:text-\[\#AB8584\]:hover,
+  .focus-visible\:text-\[\#ab8584\]:focus-visible
+) {
+  color: #AB8584;
+}
+
+.palette-site :is(.group:hover, .group:focus-visible, .group:focus-within) :is(
+  .group-hover\:text-\[\#ab8584\],
+  .group-focus-visible\:text-\[\#ab8584\],
+  .group-focus-within\:text-\[\#ab8584\]
+) {
+  color: #AB8584;
+}
+
+.palette-site :is(
+  .hover\:text-\[\#F7F4EF\]:hover,
+  .hover\:text-\[\#fffdfa\]:hover,
+  .hover\:text-\[\#FFFDFA\]:hover
+) {
+  color: #FFFDFA;
+}
+
 .palette-site :is(
   .bg-\[\#252520\],
   .hover\:bg-\[\#141412\]:hover,
