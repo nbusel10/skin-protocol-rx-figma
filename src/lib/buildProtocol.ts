@@ -452,14 +452,13 @@ function pickWeekly(answers: ProtocolAnswers): Product | null {
 }
 
 /**
- * Complementary cleanser for profiles that can exfoliate.
+ * Complementary cleanser on every result except reactive skin.
  * Not scored against the daily cleanser and never replaces it.
  */
 export function recommendedExfoliatingCleanser(
-  answers: Pick<ProtocolAnswers, 'skinType' | 'concerns' | 'reactivity'>,
+  answers: Pick<ProtocolAnswers, 'reactivity'>,
 ): Product | null {
-  if (tripleGlowExcluded(answers)) return null
-  if (!hasConcern(answers.concerns, WEEKLY_CONCERNS)) return null
+  if (isReactive(answers)) return null
   return byId(IDS.tripleglow)
 }
 
