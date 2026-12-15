@@ -77,12 +77,12 @@ export default function Footer({
       id="contact"
       className={`scroll-mt-28 border-t font-sans text-[#252520] ${lighter ? 'border-[#E7E2DC] bg-white' : 'border-[#D6CEC3] bg-[#FFFDFA]'}`}
     >
-      <div className="mx-auto max-w-7xl px-6 py-6 md:py-8 lg:px-8 desktop:grid desktop:grid-cols-[1.3fr_1fr_1fr_1.25fr] desktop:gap-12 desktop:py-20">
+      <div className="mx-auto max-w-7xl px-6 py-6 md:py-8 lg:px-8 desktop:grid desktop:grid-cols-[1.3fr_1fr_1fr_1.25fr] desktop:gap-12 desktop:py-[52px]">
         <div>
           <div className="mx-auto w-full max-w-[450px] text-center desktop:mx-0 desktop:w-[16rem] desktop:max-w-full desktop:text-left">
-            <img src="/logo-brand.png" alt="Skin Protocol RX, The Natural Prescription" className="mx-auto h-[4.725rem] w-auto md:h-[6.3rem]" />
-            <p className="mt-3 text-[15px] leading-relaxed text-[#595750] md:mt-4 desktop:mt-5">
-              Family-owned in New York. Formulas with a purpose, from the lab to the treatment room.
+            <img src="/logo-brand.png" alt="Skin Protocol RX, The Natural Prescription" className="mx-auto h-[4.725rem] w-auto md:h-[6.3rem] desktop:h-[8.7rem]" />
+            <p className="mt-2 text-[15px] leading-relaxed text-[#595750] md:mt-2.5 desktop:mt-3">
+              Family-owned and formulated in New York. Expertly crafted skincare with purpose.
             </p>
           </div>
         </div>
@@ -92,7 +92,7 @@ export default function Footer({
             <div className="min-w-0">
               <p className={eyebrow}>Explore</p>
               <span aria-hidden="true" className="mt-3 block w-8 border-t border-[#ab8584]" />
-              <ul className="mt-2 space-y-0 lg:mt-2 lg:space-y-1 desktop:mt-4 desktop:space-y-3">
+              <ul className="mt-2 space-y-0 lg:mt-2 lg:space-y-1 desktop:mt-4 desktop:space-y-2">
                 {explore.map(item => (
                   <li key={item.href}>
                     <a href={item.href} className={navLink}>
@@ -106,7 +106,7 @@ export default function Footer({
             <div className="min-w-0">
               <p className={eyebrow}>Learn</p>
               <span aria-hidden="true" className="mt-3 block w-8 border-t border-[#ab8584]" />
-              <ul className="mt-2 space-y-0 lg:mt-2 lg:space-y-1 desktop:mt-4 desktop:space-y-3">
+              <ul className="mt-2 space-y-0 lg:mt-2 lg:space-y-1 desktop:mt-4 desktop:space-y-2">
                 {learn.map(item => (
                   <li key={item.href}>
                     <a href={item.href} className={navLink}>
@@ -145,7 +145,8 @@ export default function Footer({
                   if (email) setSent(true)
                 }}
               >
-                <p className="text-center text-sm leading-relaxed text-[#595750] lg:text-left">
+                <p className="text-center font-serif text-[17px] italic leading-snug text-[#ab8584] lg:text-left">Stay connected.</p>
+                <p className="mt-2 text-center text-sm leading-relaxed text-[#595750] lg:text-left">
                   Thoughtful skincare insights, expert perspectives, and the latest from Skin Protocol Rx.
                 </p>
                 {sent ? (
@@ -185,10 +186,10 @@ export default function Footer({
           <p className="w-full min-w-0 desktop:w-auto">© {new Date().getFullYear()} Skin Protocol RX</p>
           <SocialLinks
             className="flex items-center gap-4"
-            iconClassName="inline-flex p-1.5 text-[#6D6A63] transition-colors hover:text-[#ab8584] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ab8584] desktop:p-0"
+            iconClassName="inline-flex p-1.5 text-[#6D6A63] transition-colors hover:text-[#ab8584] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ab8584] [&_svg]:h-[22px] [&_svg]:w-[22px] desktop:p-0"
             strokeWidth={1.5}
           />
-          <p className="w-full min-w-0 text-balance desktop:w-auto">Cruelty-free · Never tested on animals · New York</p>
+          <p className="w-full min-w-0 text-balance desktop:w-auto">Cruelty-free · Created in New York.</p>
         </div>
       </div>
     </footer>
