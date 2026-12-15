@@ -127,11 +127,11 @@ export default function Header({ lighter = false }: { lighter?: boolean }) {
           >
             <img
               src="/logo-brand.png"
-              alt="Skin Protocol RX"
+              alt="Skin Protocol RX, The Natural Prescription"
               className={
                 lighter
-                  ? 'h-16 w-auto sm:h-20 md:h-[5.5rem] lg:h-24'
-                  : 'h-[4.5rem] w-auto sm:h-[5.5rem] md:h-[6rem] lg:h-[6.5rem]'
+                  ? 'h-[4.2rem] w-auto sm:h-[5.25rem] md:h-[5.775rem] lg:h-[6.3rem]'
+                  : 'h-[4.725rem] w-auto sm:h-[5.775rem] md:h-[6.3rem] lg:h-[6.825rem]'
               }
             />
           </a>
