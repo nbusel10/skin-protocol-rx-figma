@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type AnimationEvent, type MouseEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type AnimationEvent, type MouseEvent, type ReactNode } from 'react'
 import { OffsetFrame } from './OffsetPhoto'
 import { useSiteRoot } from './siteRoot'
 import SunbeamMatGlow from './SunbeamMatGlow'
@@ -124,18 +124,23 @@ function AboutHero({ onOpen }: { onOpen: (id: string) => void }) {
   )
 }
 
+const FRAME_CAPTION =
+  'absolute bottom-0 left-0 z-[2] max-w-[250px] bg-[#EDE6DC]/20 px-5 py-4 font-serif text-xl italic leading-snug text-[#252520] backdrop-blur-sm'
+
 function PhotoWell({
   src,
   alt,
   position = 'object-center',
   tall = false,
   aspect = '',
+  caption,
 }: {
   src: string
   alt: string
   position?: string
   tall?: boolean
   aspect?: string
+  caption?: ReactNode
 }) {
   const frame = aspect
     ? `relative ${aspect} w-full min-[900px]:ml-auto min-[900px]:max-w-[640px]`
@@ -152,6 +157,7 @@ function PhotoWell({
           <img src={src} alt={alt} className={`h-full w-full object-cover ${position}`} />
         </div>
       </div>
+      {caption ? <p className={FRAME_CAPTION}>{caption}</p> : null}
     </div>
   )
 }
@@ -295,13 +301,13 @@ export default function AboutPage({ hash = '' }: { hash?: string }) {
                 </span>
               </span>
             </a>
-            <p className="mt-4 text-[15px] italic text-[#6D6A63]">Start with the essentials. Add what feels right.</p>
           </div>
           <PhotoWell
             src="/designs/working/skin-protocol-rx-four-step-routine-chamomile-niacinamide-matrix.jpg"
             alt="A four-step Skin Protocol RX routine on cream stone: Chamomile Cream Cleanser, Niacinamide Rosewater Toner, Matrix Serum, and Hydration Cloud Cream"
             position="object-center"
             aspect="aspect-[4/3]"
+            caption={<>A routine<br />uniquely yours.</>}
           />
         </div>
       </section>
