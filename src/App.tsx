@@ -638,7 +638,7 @@ type WorkingSiteBundle = {
   root: string
   SiteRootProvider: ComponentType<{ root: string; children: ReactNode }>
   Header: ComponentType<{ lighter?: boolean }>
-  Footer: ComponentType<{ lighter?: boolean; previews?: boolean; onPreview?: (href: string) => void }>
+  Footer: ComponentType<{ lighter?: boolean }>
   HomePage: ComponentType<{ quietGeometry?: boolean; lighter?: boolean }>
   HeroBackgroundPreview: ComponentType
   PhilosophyFramePreview: ComponentType
@@ -1171,13 +1171,7 @@ export default function App() {
           )}
         </main>
         {!workingPreview && (
-          <SiteFooter
-            previews={page !== 'product' && page !== 'glossary' && page !== 'education' && !preview}
-            onPreview={href => {
-              scrollToTop()
-              applyRoute(parseLocation(href), 'push')
-            }}
-          />
+          <SiteFooter />
         )}
       </div>
       </SiteRoot>

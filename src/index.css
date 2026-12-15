@@ -6,6 +6,9 @@
   --font-serif: 'Playfair Display', Georgia, serif;
   --font-sans: 'DM Sans', system-ui, sans-serif;
 
+  /* Sits between lg (1024px) and xl (1280px). The footer uses this for the approved desktop layout. */
+  --breakpoint-desktop: 75rem;
+
   /* Rose gold palette */
   --color-rose: #B8878B;
   --color-rose-light: #FAF4F2;
