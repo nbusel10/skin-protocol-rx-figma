@@ -129,15 +129,19 @@ function PhotoWell({
   alt,
   position = 'object-center',
   tall = false,
+  aspect = '',
 }: {
   src: string
   alt: string
   position?: string
   tall?: boolean
+  aspect?: string
 }) {
-  const frame = tall
-    ? 'relative aspect-[5/4] w-full min-[900px]:ml-auto min-[900px]:max-w-[560px]'
-    : 'relative aspect-[3/2] w-full min-[900px]:aspect-auto min-[900px]:h-full min-[900px]:min-h-[320px]'
+  const frame = aspect
+    ? `relative ${aspect} w-full min-[900px]:ml-auto min-[900px]:max-w-[640px]`
+    : tall
+      ? 'relative aspect-[5/4] w-full min-[900px]:ml-auto min-[900px]:max-w-[560px]'
+      : 'relative aspect-[3/2] w-full min-[900px]:aspect-auto min-[900px]:h-full min-[900px]:min-h-[320px]'
   return (
     <div className={`${frame} overflow-hidden bg-gradient-to-br from-[#FFFDFA] via-[#F7F2EB] to-[#F0E9E0]`}>
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#FFFDFA] via-[#F7F2EB] to-[#F0E9E0]" />
@@ -190,8 +194,8 @@ export default function AboutPage({ hash = '' }: { hash?: string }) {
       <section id="our-story" tabIndex={-1} className={`${SECTION} bg-[#FFFDFA] py-14 md:py-16`}>
         <div className="grid items-center gap-12 min-[900px]:grid-cols-2 min-[900px]:gap-16">
           <PhotoWell
-            src="/our-story-foundation-lab.jpg"
-            alt="Linda D. Amend, Susanna Amend, and Christina Corbin formulating together at the lab bench"
+            src="/skin-protocol-rx-founders-botanical-lab.jpg"
+            alt="Linda D. Amend, Susanna Amend, and Christina Corbin in Skin Protocol RX lab coats formulating with rose petals, chamomile, and botanicals at a New York lab bench"
             position="object-[center_32%]"
           />
           <div>
@@ -268,18 +272,36 @@ export default function AboutPage({ hash = '' }: { hash?: string }) {
             </p>
             <a
               href={site.protocol}
-              className="mt-8 inline-flex min-h-12 items-center justify-center gap-3 bg-[#252520] px-5 text-[11px] font-semibold tracking-[0.1em] uppercase text-white transition-colors duration-200 hover:bg-[#141412] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ab8584]"
+              className="group mt-8 inline-flex min-h-12 items-center justify-center gap-3 bg-[#252520] px-5 text-[11px] font-semibold tracking-[0.1em] uppercase text-white transition-colors duration-200 hover:bg-[#141412] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ab8584]"
             >
-              Build Your Protocol
-              <span aria-hidden="true">↗</span>
+              <span className="relative inline-block whitespace-nowrap">
+                <span>Build Your Protocol</span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 text-[#ab8584] transition-[clip-path] duration-500 ease-out [clip-path:inset(0_100%_0_0)] group-hover:[clip-path:inset(0_0_0_0)]"
+                >
+                  Build Your Protocol
+                </span>
+              </span>
+              <span className="relative inline-block">
+                <span className="inline-block transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">
+                  ↗
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 text-[#ab8584] transition-[clip-path,transform] duration-500 ease-out [clip-path:inset(0_100%_0_0)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:[clip-path:inset(0_0_0_0)]"
+                >
+                  ↗
+                </span>
+              </span>
             </a>
             <p className="mt-4 text-[15px] italic text-[#6D6A63]">Start with the essentials. Add what feels right.</p>
           </div>
           <PhotoWell
-            src="/designs/working/protocol-hero.jpg"
-            alt="Skin Protocol RX bottles and jars on stone in sunlit spa light"
-            position="object-[center_54%]"
-            tall
+            src="/designs/working/skin-protocol-rx-four-step-routine-chamomile-niacinamide-matrix.jpg"
+            alt="A four-step Skin Protocol RX routine on cream stone: Chamomile Cream Cleanser, Niacinamide Rosewater Toner, Matrix Serum, and Hydration Cloud Cream"
+            position="object-center"
+            aspect="aspect-[4/3]"
           />
         </div>
       </section>
