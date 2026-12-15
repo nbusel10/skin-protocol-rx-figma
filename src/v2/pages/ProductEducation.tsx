@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import {
-  PRODUCTS,
   PRODUCT_PROTOCOL_STEPS,
   PROTECT_GUIDANCE,
+  INDIVIDUAL_PRODUCT_COUNT,
   getProtocolStepLabel,
+  productsForStep,
   type Product,
   type ProductProtocolStep,
 } from '../../data'
@@ -96,7 +97,7 @@ export default function ProductEducation({ onNavigate }: ProductEducationProps) 
         .map(s => ({
           ...s,
           step: s.step as ProductProtocolStep,
-          products: PRODUCTS.filter(p => p.protocolStep === s.step),
+          products: productsForStep(s.step),
         })),
     [activeStep],
   )
@@ -119,7 +120,7 @@ export default function ProductEducation({ onNavigate }: ProductEducationProps) 
         <div className="max-w-3xl mx-auto text-center">
           <p className="text-[11px] tracking-[0.25em] uppercase text-rose mb-3">Start Here</p>
           <h2 className="font-serif text-2xl md:text-3xl text-charcoal mb-3">
-            You don&apos;t need all {PRODUCTS.length} products
+            You don&apos;t need all {INDIVIDUAL_PRODUCT_COUNT} products
           </h2>
           <p className="text-sm text-charcoal/60 leading-relaxed">
             A protocol is built from the steps your skin needs, not the full collection. Most routines use one product per step, with serums chosen for your primary concern.

@@ -3,7 +3,10 @@ import {
   PRODUCTS,
   PRODUCT_PROTOCOL_STEPS,
   PROTECT_GUIDANCE,
+  INDIVIDUAL_PRODUCT_COUNT,
   getProtocolStepLabel,
+  isSet,
+  productsForStep,
   type Product,
   type ProductProtocolStep,
 } from '../../data'
@@ -157,7 +160,7 @@ export default function ProductEducationPage() {
         .map(step => ({
           ...step,
           step: step.step as ProductProtocolStep,
-          products: PRODUCTS.filter(product => product.protocolStep === step.step),
+          products: productsForStep(step.step),
         })),
     [activeStep],
   )
@@ -179,7 +182,7 @@ export default function ProductEducationPage() {
         <div className="mx-auto max-w-6xl">
           <p className={EYEBROW}>Start here</p>
           <h2 className={`mt-4 max-w-3xl ${HEADING}`}>
-            You don&apos;t need all {PRODUCTS.length} products
+            You don&apos;t need all {INDIVIDUAL_PRODUCT_COUNT} products
           </h2>
           <p className="mt-6 max-w-[640px] text-[17px] leading-relaxed text-[#595750]">
             A protocol is built from the steps your skin needs, not the full collection. Most routines use one product per step, with serums chosen for your primary concern.
@@ -247,6 +250,22 @@ export default function ProductEducationPage() {
               </div>
             ))}
           </div>
+
+          {activeStep === null && PRODUCTS.some(isSet) ? (
+            <div className="mt-14">
+              <div className="mb-6 border-b border-[#E4DCD3] pb-5">
+                <p className={EYEBROW}>Sets</p>
+                <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-[#595750]">
+                  Curated groups of formulas sold together. A set is not a single step in a protocol.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                {PRODUCTS.filter(isSet).map(product => (
+                  <BenefitCard key={product.id} product={product} />
+                ))}
+              </div>
+            </div>
+          ) : null}
 
           {activeStep === null ? (
             <div className="mt-14 border border-[#D6C3C2] bg-[#fffdfa] px-6 py-7 md:px-8">

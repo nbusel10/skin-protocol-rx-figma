@@ -1,4 +1,4 @@
-import { PRODUCTS } from '../src/data'
+import { PRODUCTS, isSet } from '../src/data'
 import {
   buildProtocol,
   optionalTreat,
@@ -244,7 +244,7 @@ for (const skinType of QUIZ_SKIN_TYPES) {
 
 const neverTop = [...SERUMS].filter(id => !seenTopSerums.has(id))
 if (neverTop.length) failures.push(`serums never the top pick: ${neverTop.join(', ')}`)
-const neverDaily = PRODUCTS.map(p => p.id).filter(id => id !== CORE.tripleglow && !seenDaily.has(id))
+const neverDaily = PRODUCTS.filter(p => !isSet(p)).map(p => p.id).filter(id => id !== CORE.tripleglow && !seenDaily.has(id))
 if (neverDaily.length) failures.push(`products never in a routine: ${neverDaily.join(', ')}`)
 
 console.log(`Checked ${checked} quiz combinations`)

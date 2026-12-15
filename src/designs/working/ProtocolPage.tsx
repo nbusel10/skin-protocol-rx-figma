@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PRODUCTS } from '../../data'
+import { productsForStep } from '../../data'
 import { PROTOCOL_SECTION } from '../protocolSectionContent'
 import ProtocolHero from './ProtocolHero'
 import ProtocolQuizSection from './ProtocolQuizSection'
@@ -96,7 +96,7 @@ function ProtocolPayoff({ onViewProduct }: { onViewProduct: (productId: string) 
             const open = openSteps.includes(step.step)
             const panelId = `protocol-step-${step.step}-panel`
             const buttonId = `protocol-step-${step.step}-button`
-            const products = PRODUCTS.filter(product => product.protocolStep === step.step)
+            const products = productsForStep(step.step)
             const order =
               step.step === 1 ? 'order-1' : step.step === 2 ? 'order-2' : step.step === 3 ? 'order-3' : step.step === 4 ? 'order-4' : step.step === 5 ? 'order-5' : 'order-6'
             return (

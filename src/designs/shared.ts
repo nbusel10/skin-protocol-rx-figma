@@ -1,4 +1,4 @@
-import { PRODUCTS, PROTOCOL_STEP_META, getProtocolStepLabel, type Product } from '../data'
+import { PRODUCTS, PROTOCOL_STEP_META, getProtocolStepLabel, includedProducts, isSet, type Product } from '../data'
 
 export type DesignId = 'clear' | 'grove' | 'boutique' | 'luxe' | 'ritual'
 export const DESIGN_IDS: DesignId[] = ['clear', 'grove', 'boutique', 'luxe', 'ritual']
@@ -21,7 +21,8 @@ export function stepLabel(step: Product['protocolStep']) {
 }
 
 export function relatedProducts(product: Product, count = 3): Product[] {
-  const others = PRODUCTS.filter(item => item.id !== product.id)
+  if (isSet(product)) return includedProducts(product).slice(0, count)
+  const others = PRODUCTS.filter(item => item.id !== product.id && !isSet(item))
   const same = others.filter(item => item.protocolStep === product.protocolStep)
   const rest = others.filter(item => item.protocolStep !== product.protocolStep)
   return [...same, ...rest].slice(0, count)

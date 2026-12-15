@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PRODUCTS, getProtocolStepLabel } from '../data'
+import { PRODUCTS, includedProducts, isSet, productKicker } from '../data'
 import ProductImage from '../components/ProductImage'
 
 type Page = 'home' | 'shop' | 'protocol' | 'story' | 'spa' | 'product' | 'glossary' | 'education'
@@ -45,7 +45,11 @@ export default function ProductDetail({ productId, onNavigate }: ProductDetailPr
   const product = PRODUCTS.find(p => p.id === productId) ?? PRODUCTS[0]
   const [qty, setQty] = useState(1)
   const [activeImage, setActiveImage] = useState(0)
-  const related = PRODUCTS.filter(p => p.id !== product.id).slice(0, 4)
+  const included = includedProducts(product)
+  const separatePrice = included.reduce((sum, item) => sum + item.price, 0)
+  const related = included.length
+    ? included
+    : PRODUCTS.filter(p => p.id !== product.id && !isSet(p)).slice(0, 4)
 
   const images = [product.image, ...related.slice(0, 2).map(p => p.image)]
 
@@ -100,20 +104,25 @@ export default function ProductDetail({ productId, onNavigate }: ProductDetailPr
             </div>
 
             <p className="text-[11px] tracking-[0.3em] uppercase text-rose mb-2">
-              {getProtocolStepLabel(product.protocolStep)}
+              {productKicker(product)}
             </p>
             <p className="text-[11px] tracking-[0.3em] uppercase text-charcoal/40 mb-2">{product.categories[0]}</p>
             <h1 className="font-serif text-3xl md:text-4xl text-charcoal mb-3">{product.name}</h1>
             <p className="text-charcoal/60 mb-4">{product.tagline}</p>
 
             {/* Rating */}
-            <div className="flex items-center gap-3 mb-6">
-              <StarRating rating={Math.round(product.rating)} />
-              <span className="text-sm text-charcoal/60">{product.rating} · {product.reviews} reviews</span>
-            </div>
+            {product.reviews > 0 && (
+              <div className="flex items-center gap-3 mb-6">
+                <StarRating rating={Math.round(product.rating)} />
+                <span className="text-sm text-charcoal/60">{product.rating} · {product.reviews} reviews</span>
+              </div>
+            )}
 
             <p className="font-serif text-3xl text-charcoal mb-2">${product.price}</p>
-            <p className="text-xs text-charcoal/40 mb-8">{product.size}</p>
+            <p className={`text-xs text-charcoal/40 ${separatePrice > product.price ? '' : 'mb-8'}`}>{product.size}</p>
+            {separatePrice > product.price && (
+              <p className="mt-2 mb-8 text-sm text-charcoal/60">Save ${separatePrice - product.price} compared with buying each serum separately (${separatePrice}).</p>
+            )}
 
             {/* Skin type tags */}
             <div className="mb-6">
@@ -215,8 +224,8 @@ export default function ProductDetail({ productId, onNavigate }: ProductDetailPr
               </Accordion>
               <Accordion title="How It Fits Into Your Protocol">
                 <p className="mb-3">
-                  <span className="font-medium text-charcoal">{getProtocolStepLabel(product.protocolStep)}</span>
-                  {' — '}use this product in step order with the rest of your protocol for best results.
+                  <span className="font-medium text-charcoal">{productKicker(product)}</span>
+                  {' — '}{included.length ? 'three treatment serums you can use one at a time.' : 'use this product in step order with the rest of your protocol for best results.'}
                 </p>
                 <p>This product works as part of the Skin Protocol RX system. <button onClick={() => onNavigate('protocol')} className="text-link text-xs font-medium text-rose hover:text-rose-dark">Build your full protocol</button></p>
               </Accordion>
@@ -233,8 +242,8 @@ export default function ProductDetail({ productId, onNavigate }: ProductDetailPr
 
         {/* Complete Your Protocol */}
         <div className="mt-24 pt-12 border-t border-gray-soft">
-          <h2 className="font-serif text-2xl md:text-3xl text-charcoal mb-2">Complete Your Protocol</h2>
-          <p className="text-charcoal/50 mb-10">Products that work with {product.name}</p>
+          <h2 className="font-serif text-2xl md:text-3xl text-charcoal mb-2">{included.length ? 'In this set' : 'Complete Your Protocol'}</h2>
+          <p className="text-charcoal/50 mb-10">{included.length ? 'The three serums included in this set.' : `Products that work with ${product.name}`}</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {related.map(p => (
               <div key={p.id} className="group cursor-pointer" onClick={() => onNavigate('product', p.id)}>

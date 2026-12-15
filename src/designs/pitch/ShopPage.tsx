@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { PRODUCTS } from '../../data'
+import { PRODUCTS, isSet } from '../../data'
 import { SHOP_STEPS, stepLabel, type DesignNavigate } from '../shared'
 
 interface ShopPageProps {
@@ -9,7 +9,7 @@ interface ShopPageProps {
 export default function ShopPage({ onNavigate }: ShopPageProps) {
   const [step, setStep] = useState<number | 'all'>('all')
   const items = useMemo(
-    () => (step === 'all' ? PRODUCTS : PRODUCTS.filter(product => product.protocolStep === step)),
+    () => (step === 'all' ? PRODUCTS : PRODUCTS.filter(product => product.protocolStep === step && !isSet(product))),
     [step],
   )
 

@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
-import { PRODUCTS, PRODUCT_PROTOCOL_STEPS, getProtocolStepLabel, getProtocolStepFromParam, type Product, type SkinType, type SkinConcern, type ProductCategory } from '../../data'
+import { PRODUCTS, PRODUCT_PROTOCOL_STEPS, getProtocolStepLabel, getProtocolStepFromParam, isSet, productKicker, type Product, type SkinType, type SkinConcern, type ProductCategory } from '../../data'
 import ProductImage from '../components/ProductImage'
 type Page = 'home' | 'shop' | 'protocol' | 'story' | 'spa' | 'product' | 'glossary' | 'education'
 
@@ -12,7 +12,7 @@ type SortOption = 'featured' | 'protocol-step' | 'protocol-step-desc' | 'best-se
 
 const SKIN_TYPES: SkinType[] = ['Combination', 'Dry', 'Normal', 'Oily', 'Sensitive']
 const SKIN_CONCERNS: SkinConcern[] = ['Acne', 'Aging', 'Brightening', 'Dry Skin', 'Eye Area', 'Hyperpigmentation', 'Large Pores', 'Preventative', 'Redness', 'Sun Damage']
-const CATEGORIES: ProductCategory[] = ['Cleansers', 'Toners', 'Moisturizers', 'Eye Care', 'Serums', 'Facial Oils']
+const CATEGORIES: ProductCategory[] = ['Cleansers', 'Toners', 'Moisturizers', 'Eye Care', 'Serums', 'Facial Oils', 'Sets']
 const PROTOCOL_STEP_OPTIONS = PRODUCT_PROTOCOL_STEPS.map(s => `Step ${s.step} · ${s.name}`)
 const BADGES = ['Best Sellers', 'Sensitive Skin Friendly', 'Professional Favorites']
 
@@ -57,16 +57,18 @@ function ProductCard({ product, onNavigate }: { product: Product; onNavigate: (p
           </button>
         </div>
       </div>
-      <p className="text-[11px] tracking-[0.16em] uppercase text-rose mb-1">{getProtocolStepLabel(product.protocolStep)}</p>
+      <p className="text-[11px] tracking-[0.16em] uppercase text-rose mb-1">{productKicker(product)}</p>
       <div className="flex items-start justify-between gap-2 mb-1">
         <h3 className="text-base font-medium text-charcoal leading-snug">{product.name}</h3>
         <span className="text-base font-semibold text-charcoal whitespace-nowrap">${product.price}</span>
       </div>
       <p className="text-sm text-charcoal/75 mb-2 leading-relaxed">{product.tagline}</p>
-      <div className="flex items-center gap-2">
-        <StarRating rating={Math.round(product.rating)} />
-        <span className="text-[11px] text-charcoal/40">({product.reviews})</span>
-      </div>
+      {product.reviews > 0 && (
+        <div className="flex items-center gap-2">
+          <StarRating rating={Math.round(product.rating)} />
+          <span className="text-[11px] text-charcoal/40">({product.reviews})</span>
+        </div>
+      )}
     </div>
   )
 }
@@ -149,7 +151,7 @@ export default function ShopPage({ onNavigate, initialStep }: ShopPageProps) {
     if (selectedConcerns.length) list = list.filter(p => selectedConcerns.some(c => p.concerns.includes(c as SkinConcern)))
     if (selectedCategories.length) list = list.filter(p => selectedCategories.some(c => p.categories.includes(c as ProductCategory)))
     if (selectedSteps.length) {
-      list = list.filter(p => selectedSteps.includes(getProtocolStepLabel(p.protocolStep)))
+      list = list.filter(p => !isSet(p) && selectedSteps.includes(getProtocolStepLabel(p.protocolStep)))
     }
     if (selectedBadges.includes('Best Sellers')) list = list.filter(p => p.badges.includes('Best Seller'))
     if (selectedBadges.includes('Sensitive Skin Friendly')) list = list.filter(p => p.skinTypes.includes('Sensitive'))

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { PRODUCTS, PROTOCOL_STEP_META } from '../../data'
+import { PROTOCOL_STEP_META, productsForStep } from '../../data'
 import { PROTOCOL_SECTION } from '../protocolSectionContent'
 import ProtocolQuizSection from './ProtocolQuizSection'
 import ProtocolResults from './ProtocolResults'
@@ -197,7 +197,7 @@ function ProtocolExplore({ onViewProduct }: { onViewProduct: (productId: string)
                 const open = openSteps.includes(step.step)
                 const panelId = `refine-step-${step.step}-panel`
                 const buttonId = `refine-step-${step.step}-button`
-                const products = PRODUCTS.filter(product => product.protocolStep === step.step)
+                const products = productsForStep(step.step)
                 const benefit = catalogBenefit(step.step)
                 const order =
                   step.step === 1 ? 'order-1' : step.step === 2 ? 'order-2' : step.step === 3 ? 'order-3' : step.step === 4 ? 'order-4' : step.step === 5 ? 'order-5' : 'order-6'

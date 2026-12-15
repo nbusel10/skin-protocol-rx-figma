@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PRODUCTS, getProtocolStepLabel } from '../../data'
+import { PRODUCTS, includedProducts, isSet, productKicker } from '../../data'
 import ProductImage from '../../v2/components/ProductImage'
 import { useSiteRoot } from './siteRoot'
 
@@ -67,10 +67,14 @@ export default function ProductPage({
     )
   }
 
-  const related = PRODUCTS.filter(item => item.id !== product.id).slice(0, 4)
+  const included = includedProducts(product)
+  const separatePrice = included.reduce((sum, item) => sum + item.price, 0)
+  const related = included.length
+    ? included
+    : PRODUCTS.filter(item => item.id !== product.id && !isSet(item)).slice(0, 4)
   const images = [
     { src: product.image, alt: product.name },
-    { src: '/v2-collection-lineup.jpg', alt: 'Skin Protocol RX collection in warm spa light' },
+    { src: '/designs/working/skin-protocol-rx-full-skincare-collection-olive-branch-studio.jpg', alt: 'Skin Protocol RX collection on cream stone under arched light' },
   ]
 
   return (
@@ -102,12 +106,12 @@ export default function ProductPage({
               ))}
             </div>
             <div className="flex-1">
-              {images[activeImage].src.includes('v2-collection-lineup') ? (
-                <div className="aspect-[1.85/1] overflow-hidden bg-[#f3eceb]">
+              {images[activeImage].src.includes('olive-branch-studio') ? (
+                <div className="aspect-[3/2] overflow-hidden bg-[#f3eceb]">
                   <img
                     src={images[activeImage].src}
                     alt={images[activeImage].alt}
-                    className="h-full w-full object-cover object-[center_42%]"
+                    className="h-full w-full object-cover object-center"
                   />
                 </div>
               ) : (
@@ -124,12 +128,15 @@ export default function ProductPage({
             )}
 
             <p className="mb-2 text-[11px] tracking-[0.22em] uppercase text-[#ab8584]">
-              {getProtocolStepLabel(product.protocolStep)}
+              {productKicker(product)}
             </p>
             <h1 className="mb-3 font-serif text-3xl text-[#2B2727] md:text-4xl">{product.name}</h1>
             <p className="mb-4 text-lg text-[#2B2727]/85">{product.tagline}</p>
             <p className="mb-1 font-serif text-3xl text-[#2B2727]">${product.price}</p>
-            <p className="mb-8 text-sm text-[#2B2727]/70">{product.size}</p>
+            <p className={`text-sm text-[#2B2727]/70 ${separatePrice > product.price ? '' : 'mb-8'}`}>{product.size}</p>
+            {separatePrice > product.price && (
+              <p className="mt-2 mb-8 text-sm text-[#2B2727]/75">Save ${separatePrice - product.price} compared with buying each serum separately (${separatePrice}).</p>
+            )}
 
             <div className="mb-4 flex gap-4">
               <div className="flex border border-[#D6C3C2] bg-[#fffdfa]">
@@ -144,10 +151,12 @@ export default function ProductPage({
             <p className="mb-8 text-sm text-[#2B2727]/75">Subscribe and save 10%. Delivered every 30, 60, or 90 days.</p>
 
             <div className="mb-8 bg-[#f3eceb] p-5">
-              <div className="mb-4 flex items-center gap-3">
-                <StarRating rating={Math.round(product.rating)} />
-                <span className="text-sm text-[#2B2727]/80">{product.rating} · {product.reviews} reviews</span>
-              </div>
+              {product.reviews > 0 && (
+                <div className="mb-4 flex items-center gap-3">
+                  <StarRating rating={Math.round(product.rating)} />
+                  <span className="text-sm text-[#2B2727]/80">{product.rating} · {product.reviews} reviews</span>
+                </div>
+              )}
               <p className="mb-2 text-[11px] tracking-[0.16em] uppercase text-[#2B2727]/70">Skin types</p>
               <div className="mb-4 flex flex-wrap gap-2">
                 {product.skinTypes.map(t => (
@@ -209,13 +218,13 @@ export default function ProductPage({
         </div>
 
         <div className="mt-20 border-t border-[#D6C3C2] pt-12">
-          <h2 className="mb-2 font-serif text-2xl text-[#2B2727] md:text-3xl">Complete your routine</h2>
-          <p className="mb-8 text-base text-[#2B2727]/80">Formulas that sit well beside {product.name}</p>
+          <h2 className="mb-2 font-serif text-2xl text-[#2B2727] md:text-3xl">{included.length ? 'In this set' : 'Complete your routine'}</h2>
+          <p className="mb-8 text-base text-[#2B2727]/80">{included.length ? 'The three serums included in this set.' : `Formulas that sit well beside ${product.name}`}</p>
           <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
             {related.map(p => (
               <button key={p.id} type="button" className="group text-left" onClick={() => onViewProduct(p.id)}>
                 <ProductImage src={p.image} alt={p.name} hover className="mb-3 !bg-[#fffdfa]" />
-                <p className="mb-1 text-[11px] tracking-[0.16em] uppercase text-[#ab8584]">{getProtocolStepLabel(p.protocolStep)}</p>
+                <p className="mb-1 text-[11px] tracking-[0.16em] uppercase text-[#ab8584]">{productKicker(p)}</p>
                 <p className="mb-1 text-base font-medium text-[#2B2727]">{p.name}</p>
                 <p className="text-base font-semibold text-[#2B2727]">${p.price}</p>
               </button>

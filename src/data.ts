@@ -18,6 +18,7 @@ export type ProductCategory =
   | 'Eye Care'
   | 'Serums'
   | 'Facial Oils'
+  | 'Sets'
 
 export type ProtocolStepName =
   | 'Cleanse'
@@ -45,6 +46,8 @@ export interface Product {
   size: string
   /** Protocol application order: 1 Cleanse → 6 Nourish (Protect is guidance-only) */
   protocolStep: ProductProtocolStep
+  /** Catalog products sold together in this set. Sets are not a single protocol step. */
+  includes?: string[]
   categories: ProductCategory[]
   skinTypes: SkinType[]
   concerns: SkinConcern[]
@@ -88,6 +91,15 @@ export function getProtocolStepLabel(step: ProductProtocolStep | 7): string {
   return meta ? `Step ${meta.step} · ${meta.name}` : `Step ${step}`
 }
 
+export function isSet(product: { includes?: readonly string[] }): boolean {
+  return Boolean(product.includes?.length)
+}
+
+/** Shop and product eyebrow: a set is labeled as a set, not as one protocol step. */
+export function productKicker(product: Product): string {
+  return isSet(product) ? `Set of ${product.includes!.length}` : getProtocolStepLabel(product.protocolStep)
+}
+
 export function getProtocolStepFromParam(param: string): ProductProtocolStep | null {
   const raw = param.trim().toLowerCase()
   if (!raw) return null
@@ -121,7 +133,7 @@ export const PRODUCTS: Product[] = [
     tagline: 'Gentle. Soothe. Balance.',
     goodFor: 'Cleanses and leaves skin feeling soft. A cream-texture option for skin that feels dry or needs a comforting cleanse.',
     chooseIf: 'Your skin feels dry, tight, or sensitive and you want a soft, moisturizing cream cleanse. Works for all skin types.',
-    price: 68,
+    price: 36,
     size: '6.7 oz / 200 ml',
     protocolStep: 1,
     categories: ['Cleansers'],
@@ -158,7 +170,7 @@ export const PRODUCTS: Product[] = [
     tagline: 'Clarify. Purify. Balance.',
     goodFor: 'Removes daily impurities with a refreshing gel texture while leaving skin feeling comfortable.',
     chooseIf: 'Your skin feels oily, combination, or normal and prefers a lighter gel cleanse that still leaves skin comfortable — not the first pick for very dry skin.',
-    price: 68,
+    price: 36,
     size: '6.7 oz / 200 ml',
     protocolStep: 1,
     categories: ['Cleansers'],
@@ -194,7 +206,7 @@ export const PRODUCTS: Product[] = [
     goodFor: 'Helps exfoliate surface buildup for smoother texture and a brighter-looking complexion.',
     chooseIf: 'You want a weekly polish for dullness or rough texture — not your everyday cleanser. Pair it with the cream or gel cleanser on other days.',
     usageNote: 'Use 1–3 times weekly, as tolerated.',
-    price: 72,
+    price: 40,
     size: '6.7 oz / 200 ml',
     protocolStep: 1,
     categories: ['Cleansers'],
@@ -230,7 +242,7 @@ export const PRODUCTS: Product[] = [
     tagline: 'Balance. Glow. Refine.',
     goodFor: 'Adds hydration and supports the skin barrier and a more even-looking complexion.',
     chooseIf: 'You want a daily toner after cleansing for hydration, barrier support, and a more even-looking tone — a fit for every skin type.',
-    price: 52,
+    price: 32,
     size: '4 oz / 120 ml',
     protocolStep: 2,
     categories: ['Toners'],
@@ -265,7 +277,7 @@ export const PRODUCTS: Product[] = [
     goodFor: 'A vitamin C serum for dullness and uneven-looking tone, with antioxidant support.',
     chooseIf: 'Dullness, dark spots, or uneven-looking tone is a main concern and you want daily brightening.',
     usageNote: 'Introduce gradually if new to vitamin C. Use SPF during the day.',
-    price: 98,
+    price: 68,
     size: '1 oz / 30 ml',
     protocolStep: 3,
     categories: ['Serums'],
@@ -300,7 +312,7 @@ export const PRODUCTS: Product[] = [
     goodFor: 'Adds hydration for skin that feels dehydrated and helps it look temporarily plumper and smoother.',
     chooseIf: 'Dehydration is your main concern — skin that feels tight or looks dull from lack of water, not oil.',
     usageNote: 'Follow with moisturizer.',
-    price: 92,
+    price: 48,
     size: '1 oz / 30 ml',
     protocolStep: 3,
     categories: ['Serums'],
@@ -334,7 +346,7 @@ export const PRODUCTS: Product[] = [
     tagline: 'Strengthen. Renew. Brighten.',
     goodFor: 'Amino acid and humectant care for hydration, skin conditioning, and a smoother-looking surface.',
     chooseIf: 'You want everyday conditioning for texture and barrier comfort without a strong active like vitamin C or bakuchiol.',
-    price: 88,
+    price: 68,
     size: '1 oz / 30 ml',
     protocolStep: 3,
     categories: ['Serums'],
@@ -370,7 +382,7 @@ export const PRODUCTS: Product[] = [
     tagline: 'Rebuild. Firm. Revitalize.',
     goodFor: 'Hydrating amino acid and peptide care that helps skin look moisturized, supple, and smoother.',
     chooseIf: 'Firmness, suppleness, and a smoother look are your focus — peptide care rather than brightening or exfoliation.',
-    price: 88,
+    price: 78,
     size: '1 oz / 30 ml',
     protocolStep: 3,
     categories: ['Serums'],
@@ -405,7 +417,7 @@ export const PRODUCTS: Product[] = [
     tagline: 'Plump. Hydrate. Nourish.',
     goodFor: 'Lightweight hydration and nourishment that leaves skin feeling soft and looking radiant.',
     chooseIf: 'You want a soft, radiant finish and lightweight botanical nourishment rather than a targeted active for tone or lines.',
-    price: 94,
+    price: 68,
     size: '1 oz / 30 ml',
     protocolStep: 3,
     categories: ['Serums'],
@@ -441,7 +453,7 @@ export const PRODUCTS: Product[] = [
     goodFor: 'Helps improve the appearance of fine lines and uneven-looking tone.',
     chooseIf: 'Evening renewal is the goal — fine lines or uneven tone — and you want a gentler alternative to traditional retinoids.',
     usageNote: 'Use in the evening.',
-    price: 98,
+    price: 78,
     size: '1 oz / 30 ml',
     protocolStep: 3,
     categories: ['Serums'],
@@ -479,7 +491,7 @@ export const PRODUCTS: Product[] = [
     tagline: 'Nourish. Smooth. Restore.',
     goodFor: 'Daily moisture with a lightweight feel; helps soften skin and maintain a supple appearance.',
     chooseIf: 'You want everyday moisture without heaviness — best for combination, oily, normal, or sensitive skin that prefers a lighter cream.',
-    price: 88,
+    price: 52,
     size: '1.7 oz / 50 ml',
     protocolStep: 5,
     categories: ['Moisturizers'],
@@ -515,7 +527,7 @@ export const PRODUCTS: Product[] = [
     tagline: 'Nourish. Restore. Replenish.',
     goodFor: 'Rich moisture for skin that feels dry; helps soften skin and support the moisture barrier.',
     chooseIf: 'Your skin feels dry, depleted, or needs richer comfort and barrier support — the fuller cream when Cloud Cream is not enough.',
-    price: 92,
+    price: 62,
     size: '1.7 oz / 50 ml',
     protocolStep: 5,
     categories: ['Moisturizers'],
@@ -552,7 +564,7 @@ export const PRODUCTS: Product[] = [
     tagline: 'Brighten. Depuff. Hydrate.',
     goodFor: 'Hydrates the eye area and may temporarily reduce the appearance of puffiness for a fresher look.',
     chooseIf: 'The eye area is a concern — puffiness, dryness, or a tired look. Skip it if your protocol does not need targeted eye care.',
-    price: 108,
+    price: 58,
     size: '0.5 oz / 15 ml',
     protocolStep: 4,
     categories: ['Eye Care'],
@@ -592,7 +604,7 @@ export const PRODUCTS: Product[] = [
     tagline: 'Restore. Illuminate. Revitalize.',
     goodFor: 'Squalane-based nourishment for softness and comfort, especially when skin feels dry.',
     chooseIf: 'Skin wants extra softness and comfort after moisturizer — especially dry or depleted skin.',
-    price: 148,
+    price: 88,
     size: '1 oz / 30 ml',
     protocolStep: 6,
     categories: ['Facial Oils'],
@@ -619,6 +631,43 @@ export const PRODUCTS: Product[] = [
       'Squalane', 'Myrrh (Commiphora Myrrha) Oil', 'Frankincense (Boswellia Carterii) Oil',
     ],
   },
+  {
+    id: 'vitamin-c-ha-peptide-trio',
+    name: 'Vitamin C 20% + Hyaluronic Acid + Tri-Peptide Trio',
+    tagline: 'Brighten. Hydrate. Firm.',
+    goodFor: 'Three treatment serums together: vitamin C for tone, hyaluronic acid for hydration, and peptides for a firmer look.',
+    chooseIf: 'You want the brightening, hydrating, and peptide serums as one set instead of buying them separately.',
+    usageNote: 'Each bottle is 1 oz. Introduce one new serum at a time, and use SPF with vitamin C.',
+    price: 165,
+    size: 'Set of 3 · 1 oz each',
+    protocolStep: 3,
+    includes: ['brighten-glow-c-20', 'hyaluronic-acid-serum', 'amino-acid-serum'],
+    categories: ['Sets'],
+    skinTypes: ALL_SKIN,
+    concerns: ALL_CONCERNS,
+    badges: ['Set'],
+    rating: 0,
+    reviews: 0,
+    image: '/vitamin-c-ha-peptide-trio.png',
+    description: 'Brighten & Glow C Serum 20%, Hyaluronic Acid Serum, and Tri-peptide Complex Serum, sold together. $165 for the set, $194 when the three serums are purchased separately.',
+    benefits: [
+      'Vitamin C 20% for dullness and uneven-looking tone',
+      'Hyaluronic acid for lightweight hydration',
+      'Tri-peptide complex for a smoother, firmer look',
+      'Save $29 compared with buying each serum on its own',
+    ],
+    howToUse: 'Use one serum for your main concern. Vitamin C in the morning with SPF, hyaluronic acid morning or evening under moisturizer, and the tri-peptide serum morning or evening. Add a second serum only as your skin tolerates it.',
+    keyIngredients: [
+      { name: 'Ascorbic Acid 20%', benefit: 'Potent antioxidant that brightens and protects' },
+      { name: 'Sodium Hyaluronate', benefit: 'Multi-weight hydration that plumps and softens' },
+      { name: 'Pisum Sativum (Pea) Peptide', benefit: 'Supports firmness and collagen-looking resilience' },
+    ],
+    fullIngredients: [
+      'Brighten & Glow C Serum 20% — see that product for its full list',
+      'Hyaluronic Acid Serum — see that product for its full list',
+      'Tri-peptide Complex Serum — see that product for its full list',
+    ],
+  },
 ]
 
 export const SKIN_CONCERNS = [
@@ -634,9 +683,22 @@ export const SKIN_CONCERNS = [
   { id: 'eye-area', label: 'Eye Area', icon: '◔', description: 'Targeted care for the delicate skin around eyes' },
 ]
 
+/** Single formulas for a protocol step. Sets stay in the catalog and out of step lists. */
+export function productsForStep(step: number): Product[] {
+  return PRODUCTS.filter(p => p.protocolStep === step && !isSet(p))
+}
+
+export function includedProducts(product: Product): Product[] {
+  return (product.includes ?? [])
+    .map(id => PRODUCTS.find(item => item.id === id))
+    .filter((item): item is Product => Boolean(item))
+}
+
+export const INDIVIDUAL_PRODUCT_COUNT = PRODUCTS.filter(product => !isSet(product)).length
+
 export const PROTOCOL_STEPS = PROTOCOL_STEP_META.map(meta => ({
   ...meta,
-  products: PRODUCTS.filter(p => p.protocolStep === meta.step).map(p => p.id),
+  products: productsForStep(meta.step).map(p => p.id),
 }))
 
 /** Product-backed steps only (excludes Protect guidance). */
