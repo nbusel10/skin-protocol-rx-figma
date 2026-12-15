@@ -234,7 +234,7 @@ export default function HomePage({
             {lighter ? (
               <OffsetPhoto
                 src="/designs/working-2/skin-protocol-rx-complete-skincare-collection-olive-branch-studio.jpg"
-                alt="Skin Protocol RX complete skincare collection on cream stone with olive branches, including cleansers, toners, serums, moisturizers, facial oil, and eye cream"
+                alt="Skin Protocol RX rose gold skincare collection on cream stone under arched light, with olive branches, cleansers, niacinamide toner, Brighten & Glow C 20% Serum, Holy Grail Oil, moisturizers, and Recovery Complex Eye Cream"
                 caption="Science guided by nature."
                 imgClassName="h-[clamp(280px,32vw,460px)] object-center"
               />
@@ -243,7 +243,7 @@ export default function HomePage({
                 <QuietGeometryFrame variant="hero">
                   <img
                     src="/designs/working-2/skin-protocol-rx-complete-skincare-collection-olive-branch-studio.jpg"
-                    alt="Skin Protocol RX complete skincare collection on cream stone with olive branches, including cleansers, toners, serums, moisturizers, facial oil, and eye cream"
+                    alt="Skin Protocol RX rose gold skincare collection on cream stone under arched light, with olive branches, cleansers, niacinamide toner, Brighten & Glow C 20% Serum, Holy Grail Oil, moisturizers, and Recovery Complex Eye Cream"
                     className="h-full w-full object-cover object-center"
                   />
                 </QuietGeometryFrame>
@@ -260,7 +260,7 @@ export default function HomePage({
                   <OffsetFrame />
                   <img
                     src="/designs/working-2/skin-protocol-rx-complete-skincare-collection-olive-branch-studio.jpg"
-                    alt="Skin Protocol RX complete skincare collection on cream stone with olive branches, including cleansers, toners, serums, moisturizers, facial oil, and eye cream"
+                    alt="Skin Protocol RX rose gold skincare collection on cream stone under arched light, with olive branches, cleansers, niacinamide toner, Brighten & Glow C 20% Serum, Holy Grail Oil, moisturizers, and Recovery Complex Eye Cream"
                     className="relative z-[1] h-auto w-full"
                   />
                 </div>
