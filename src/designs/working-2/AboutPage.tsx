@@ -200,7 +200,7 @@ export default function AboutPage({ hash = '' }: { hash?: string }) {
       <section id="our-story" tabIndex={-1} className={`${SECTION} bg-[#FFFDFA] py-14 md:py-16`}>
         <div className="grid items-center gap-12 min-[900px]:grid-cols-2 min-[900px]:gap-16">
           <PhotoWell
-            src="/skin-protocol-rx-founders-botanical-lab.jpg"
+            src="/skin-protocol-rx-founders-botanical-lab.webp"
             alt="Linda D. Amend, Susanna Amend, and Christina Corbin in Skin Protocol RX lab coats formulating with rose petals, chamomile, and botanicals at a New York lab bench"
             position="object-[center_32%]"
           />
@@ -303,8 +303,8 @@ export default function AboutPage({ hash = '' }: { hash?: string }) {
             </a>
           </div>
           <PhotoWell
-            src="/designs/working/skin-protocol-rx-four-step-routine-chamomile-niacinamide-matrix.jpg"
-            alt="A four-step Skin Protocol RX routine on cream stone: Chamomile Cream Cleanser, Niacinamide Rosewater Toner, Matrix Serum, and Hydration Cloud Cream"
+            src="/designs/working/skin-protocol-rx-our-approach-routine-ivory.webp"
+            alt="A Skin Protocol RX routine on a stone counter, with a hand reaching for Bakuchiol Renewal Serum beside Niacinamide Rosewater Restorative Toner, Chamomile Cream Cleanser, TripleGlow Exfoliating Cleanser, and Rich Barrier Cream"
             position="object-center"
             aspect="aspect-[4/3]"
             caption={<>A routine<br />uniquely yours.</>}
