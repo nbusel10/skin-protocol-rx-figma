@@ -233,7 +233,7 @@ function CleanserRecommendations({
           <p className="mt-1 text-[12px] font-semibold">${daily.price}</p>
           <p className="mt-1 text-[11px] tracking-wide text-[#2B2727]/60">AM &amp; PM</p>
         </div>
-        <div className="border border-[#ab8584] bg-[#f3eceb] px-3 py-3">
+        <div className="border border-dashed border-[#D6C3C2] bg-[#fffdfa] px-3 py-3">
           <p className="text-[10px] font-semibold tracking-[0.14em] uppercase text-[#ab8584]">Recommended addition</p>
           <p className="mt-1 text-[13px] leading-snug text-[#2B2727]">{addition.name}</p>
           <p className="mt-1 text-[12px] leading-snug text-[#2B2727]/75">{TRIPLEGLOW_TAGLINE}</p>
@@ -245,7 +245,23 @@ function CleanserRecommendations({
           </div>
         </div>
       </div>
-      <p className="mt-2 text-xs leading-relaxed text-[#2B2727]/60">{TRIPLEGLOW_NOTE}</p>
+      <p className="mt-2 flex gap-2 text-xs leading-relaxed text-[#2B2727]/60">
+        <svg
+          viewBox="0 0 16 16"
+          className="mt-0.5 h-3 w-3 shrink-0"
+          fill="none"
+          stroke="#ab8584"
+          strokeWidth="1.25"
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M8 1.5 9.1 6.9 14.5 8 9.1 9.1 8 14.5 6.9 9.1 1.5 8 6.9 6.9z"
+          />
+        </svg>
+        <span>{TRIPLEGLOW_NOTE}</span>
+      </p>
     </div>
   )
 }
